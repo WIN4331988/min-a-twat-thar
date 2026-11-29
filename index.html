@@ -52,7 +52,7 @@
       height: 100dvh;
       background: var(--bg-card);
       border-radius: 0;
-      padding: 12px 14px;
+      padding: 10px 12px;
       box-sizing: border-box;
       display: flex;
       flex-direction: column;
@@ -63,38 +63,41 @@
       align-items: center;
       justify-content: space-between;
       flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 6px;
+      gap: 6px;
+      margin-bottom: 5px;
       flex-shrink: 0;
     }
 
     .header-left {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
     }
 
     .header-row h3 {
       margin: 0;
-      font-size: 16px;
+      font-size: 14px;
       color: var(--text-main);
     }
 
+    /* ပိုမိုသေးငယ်ကျစ်လျစ်သော ထိပ်ပိုင်း ပြင်ဆင်ရေးခလုတ်များ */
     .header-actions {
       display: flex;
       flex-wrap: wrap;
-      gap: 4px;
+      gap: 3px;
     }
 
     .btn-small {
-      padding: 5px 7px;
-      font-size: 11px;
+      padding: 3px 5px;
+      font-size: 9.5px;
+      line-height: 1.2;
       border: none;
-      border-radius: 6px;
+      border-radius: 4px;
       color: #ffffff;
       cursor: pointer;
     }
 
+    .btn-guide { background: #0277bd; }
     .btn-del-read { background: #ef6c00; }
     .btn-clear { background: #c62828; }
     .btn-lock { background: #455a64; }
@@ -106,10 +109,11 @@
     .status-row {
       display: flex;
       justify-content: space-between;
+      align-items: center;
       flex-wrap: wrap;
       gap: 6px;
-      font-size: 12px;
-      margin-bottom: 6px;
+      font-size: 11.5px;
+      margin-bottom: 5px;
       flex-shrink: 0;
     }
 
@@ -129,13 +133,40 @@
 
     .typing-bar {
       color: #1976d2;
-      font-style: italic;
-      min-height: 16px;
+      font-weight: bold;
+      min-height: 18px;
       text-align: right;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .typing-pill {
+      background: rgba(25, 118, 210, 0.14);
+      border: 1px solid rgba(25, 118, 210, 0.35);
+      padding: 2px 8px;
+      border-radius: 12px;
+      font-size: 11px;
+      animation: pulseTyping 1.1s infinite ease-in-out;
+    }
+
+    @keyframes pulseTyping {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.45; }
     }
 
     body.dark-mode .typing-bar {
       color: #64b5f6;
+    }
+
+    .route-badge {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      background: var(--input-bg);
+      border: 1px solid var(--border-color);
+      padding: 3px 7px;
+      border-radius: 6px;
+      white-space: nowrap;
     }
 
     .pinned-bar {
@@ -145,10 +176,10 @@
       gap: 8px;
       background: rgba(255, 193, 7, 0.18);
       border-left: 4px solid #ffb300;
-      padding: 6px 10px;
+      padding: 5px 9px;
       border-radius: 6px;
       font-size: 12px;
-      margin-bottom: 6px;
+      margin-bottom: 5px;
       flex-shrink: 0;
     }
 
@@ -174,26 +205,26 @@
       background: #fff3cd;
       border: 1px solid #ffc107;
       color: #664d03;
-      padding: 7px 10px;
+      padding: 6px 10px;
       border-radius: 6px;
-      font-size: 13px;
+      font-size: 12px;
       font-weight: bold;
-      margin-bottom: 6px;
+      margin-bottom: 5px;
       cursor: pointer;
       flex-shrink: 0;
     }
 
     .control-row {
-      margin-bottom: 6px;
+      margin-bottom: 5px;
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       flex-wrap: wrap;
       flex-shrink: 0;
     }
 
     .control-row label {
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: bold;
       color: var(--text-main);
       white-space: nowrap;
@@ -202,21 +233,17 @@
     .control-row select,
     .control-row input[type="text"] {
       box-sizing: border-box;
-      padding: 6px 8px;
+      padding: 5px 7px;
       border: 1px solid var(--border-color);
       border-radius: 6px;
       background: var(--input-bg);
       color: var(--text-main);
-      font-size: 13px;
-    }
-
-    .control-row select {
-      min-width: 105px;
+      font-size: 12.5px;
     }
 
     .search-box {
       flex: 1;
-      min-width: 140px;
+      min-width: 120px;
     }
 
     .messages {
@@ -225,7 +252,7 @@
       overflow-y: auto;
       border: 1px solid var(--border-color);
       padding: 10px;
-      margin-bottom: 6px;
+      margin-bottom: 5px;
       border-radius: 6px;
       display: flex;
       flex-direction: column;
@@ -261,6 +288,21 @@
       align-self: flex-start;
       background: var(--msg-other-bg);
       color: var(--msg-other-text);
+    }
+
+    .sticker-bubble {
+      font-size: 46px;
+      line-height: 1.15;
+      padding: 4px 2px;
+      text-align: center;
+      user-select: none;
+    }
+
+    .sticker-caption {
+      font-size: 11px;
+      text-align: center;
+      opacity: 0.85;
+      margin-top: 2px;
     }
 
     .reply-quote {
@@ -415,6 +457,46 @@
       flex-shrink: 0;
     }
 
+    /* အီမိုဂျီ စတေကာ ရွေးချယ်ရန် အကွက် */
+    .sticker-drawer {
+      display: none;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      background: var(--input-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 8px;
+      margin-bottom: 5px;
+      flex-shrink: 0;
+    }
+
+    .sticker-item-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 6px 4px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      color: var(--text-main);
+    }
+
+    .sticker-item-btn:active {
+      transform: scale(0.95);
+    }
+
+    .sticker-item-emoji {
+      font-size: 26px;
+      line-height: 1.1;
+    }
+
+    .sticker-item-label {
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+
     .send-feedback {
       font-size: 11px;
       color: var(--text-muted);
@@ -425,14 +507,14 @@
 
     .input-row {
       display: flex;
-      gap: 5px;
+      gap: 4px;
       flex-shrink: 0;
       padding-bottom: 2px;
     }
 
     .input-row input {
       flex: 1;
-      padding: 9px 10px;
+      padding: 8px 9px;
       border: 1px solid var(--border-color);
       border-radius: 6px;
       background: var(--input-bg);
@@ -441,11 +523,12 @@
       min-width: 0;
     }
 
+    button.btn-sticker,
     button.btn-photo,
     button.btn-file,
     button.btn-voice,
     button.btn-send {
-      padding: 8px 8px;
+      padding: 7px 7px;
       border: none;
       color: #ffffff;
       border-radius: 6px;
@@ -454,11 +537,12 @@
       font-size: 12px;
     }
 
+    button.btn-sticker { background: #d81b60; }
     button.btn-photo { background: #6a1b9a; }
     button.btn-file { background: #00695c; }
     button.btn-voice { background: #2e7d32; }
     button.btn-voice.recording { background: #c62828; }
-    button.btn-send { background: #1976d2; padding: 8px 12px; }
+    button.btn-send { background: #1976d2; padding: 7px 11px; }
 
     /* PIN Lock Overlay */
     #pinScreen {
@@ -541,6 +625,59 @@
       box-sizing: border-box;
       resize: none;
     }
+
+    /* စတင်အသုံးပြုသူ လမ်းညွှန် Modal */
+    #userGuideModal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      z-index: 10001;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .guide-card {
+      background: var(--bg-card);
+      color: var(--text-main);
+      max-width: 420px;
+      width: 100%;
+      border-radius: 12px;
+      padding: 16px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+      max-height: 85vh;
+      overflow-y: auto;
+    }
+
+    .guide-card h4 {
+      margin: 0 0 10px 0;
+      font-size: 16px;
+      color: #c81e47;
+    }
+
+    .guide-list {
+      margin: 0 0 14px 0;
+      padding-left: 18px;
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    .guide-list li {
+      margin-bottom: 6px;
+    }
+
+    .guide-close-btn {
+      width: 100%;
+      padding: 9px;
+      border: none;
+      border-radius: 8px;
+      background: #1976d2;
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+    }
   </style>
 
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -564,6 +701,20 @@
     <textarea placeholder="မှတ်စုများ ရေးမှတ်ရန်...">နေ့စဉ်လုပ်ဆောင်ရန် မှတ်စုများ...</textarea>
   </div>
 
+  <div id="userGuideModal">
+    <div class="guide-card">
+      <h4>📖 မင်းအတွက်သာ — အသုံးပြုသူ လမ်းညွှန်</h4>
+      <ul class="guide-list">
+        <li><strong>၁။ အလိုလို ဒေတာလွတ်ရာ လမ်းညွှန်စနစ်:</strong> သုံးစွဲသူ ကိုယ်တိုင် Server ရွေးစရာ မလိုပါ။ စနစ်က ဒေတာအနည်းဆုံး (အလွတ်ဆုံး) နေရာကို အလိုလို ချိတ်ဆက်ပေးပါသည်။</li>
+        <li><strong>၂။ ၁ နာရီပြည့်လျှင် အော်တိုဖျက်စနစ်:</strong> ပို့လိုက်သော စာ၊ စတေကာ၊ ဓာတ်ပုံနှင့် အသံဖိုင်အားလုံးသည် <strong>၁ နာရီ (မိနစ် ၆၀)</strong> ပြည့်သည်နှင့် အလိုလို ပျက်သွားပါမည်။</li>
+        <li><strong>၃။ စာရိုက်နေစဉ် အချက်ပြစနစ်:</strong> တစ်ဖက်လူ စာရိုက်နေပါက ထိပ်ဆုံးတွင် အချက်ပြ စာတန်းနှင့် အသံတိုးတိုးလေး ပေါ်လာပါမည်။</li>
+        <li><strong>၄။ အီမိုဂျီ စတေကာ ၁၂ မျိုး:</strong> အောက်ခြေရှိ <strong>😊 စတေကာ</strong> ခလုတ်ကို နှိပ်ပြီး နှင်းဆီပွင့်၊ ပန်းစည်းနှင့် ပျော်ရွှင်မှု စတေကာများ ပို့နိုင်ပါသည်။</li>
+        <li><strong>၅။ အရေးပေါ် ဖျောက်/Lock စနစ်:</strong> အပေါ်ထိပ်ရှိ <strong>ဖျောက်</strong> ခလုတ်ဖြင့် မှတ်စုစာမျက်နှာအဖြစ် ချက်ချင်းပြောင်းနိုင်ပြီး ၂ မိနစ်ကြာ မသုံးပါက အလိုလို Lock ကျပါမည်။</li>
+      </ul>
+      <button class="guide-close-btn" onclick="closeUserGuide()">နားလည်ပါပြီ — စတင်အသုံးပြုမည်</button>
+    </div>
+  </div>
+
   <input type="file" id="bgFileInput" accept="image/*" style="display:none;" onchange="handleBgFileSelected(event)">
   <input type="file" id="photoFileInput" accept="image/*" style="display:none;" onchange="handlePhotoFileSelected(event)">
   <input type="file" id="docFileInput" accept=".doc,.docx,.txt,.pdf,.xls,.xlsx,.csv,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/pdf,text/plain" style="display:none;" onchange="handleDocFileSelected(event)">
@@ -571,17 +722,18 @@
   <div class="chat-box" id="mainApp" style="display:none;">
     <div class="header-row">
       <div class="header-left">
-        <img src="7124.jpg" alt="Logo" style="width:28px;height:28px;border-radius:50%;object-fit:cover;object-position:center 35%;">
-        <h3>မင်းအတွက်သာ (သီးသန့်)</h3>
+        <img src="7124.jpg" alt="Logo" style="width:24px;height:24px;border-radius:50%;object-fit:cover;object-position:center 35%;">
+        <h3>မင်းအတွက်သာ</h3>
       </div>
       <div class="header-actions">
-        <button class="btn-small btn-bg" onclick="triggerBgPicker()">နောက်ခံပုံ</button>
+        <button class="btn-small btn-guide" onclick="openUserGuide()">❓ လမ်းညွှန်</button>
+        <button class="btn-small btn-bg" onclick="triggerBgPicker()">နောက်ခံ</button>
         <button class="btn-small btn-font" onclick="changeFontSize(-2)">A-</button>
         <button class="btn-small btn-font" onclick="resetFontSize()">A</button>
         <button class="btn-small btn-font" onclick="changeFontSize(2)">A+</button>
         <button class="btn-small btn-theme" onclick="toggleDarkMode()">Dark</button>
-        <button class="btn-small btn-del-read" onclick="deleteReadMessages()">ဖတ်ပြီးစာဖျက်</button>
-        <button class="btn-small btn-clear" onclick="clearAllMessages()">စာရှင်းမယ်</button>
+        <button class="btn-small btn-del-read" onclick="deleteReadMessages()">ဖတ်ပြီးဖျက်</button>
+        <button class="btn-small btn-clear" onclick="clearAllMessages()">အကုန်ရှင်း</button>
         <button class="btn-small btn-hide" onclick="activateQuickHide()">ဖျောက်</button>
         <button class="btn-small btn-lock" onclick="lockApp()">Lock</button>
       </div>
@@ -608,16 +760,9 @@
         <option value="သူမ">သူမ</option>
       </select>
 
-      <label for="shardSelect">Project:</label>
-      <select id="shardSelect" onchange="onShardChange()">
-        <option value="proj1">Project 1 (Main)</option>
-        <option value="proj2">Project 2</option>
-        <option value="proj3">Project 3</option>
-        <option value="proj4">Project 4</option>
-        <option value="proj5">Project 5</option>
-      </select>
+      <span class="route-badge" id="autoRouteStatus">🧭 အလွတ်ဆုံးလမ်းကြောင်း ရှာနေသည်...</span>
 
-      <input type="text" class="search-box" id="searchInput" placeholder="🔍 စာများ ရှာရန်..." oninput="reRenderAllMessages()">
+      <input type="text" class="search-box" id="searchInput" placeholder="🔍 စာရှာရန်..." oninput="reRenderAllMessages()">
     </div>
 
     <div class="messages" id="messages" onclick="dismissNewAlert()"></div>
@@ -627,10 +772,13 @@
       <button onclick="clearReplyTarget()" style="background:none;border:none;color:inherit;font-weight:bold;cursor:pointer;">×</button>
     </div>
 
+    <div class="sticker-drawer" id="stickerDrawer"></div>
+
     <div class="send-feedback" id="sendFeedback"></div>
 
     <div class="input-row">
       <input type="text" id="msgInput" placeholder="စာရိုက်ပါ...">
+      <button class="btn-sticker" onclick="toggleStickerDrawer()">😊 စတေကာ</button>
       <button class="btn-photo" onclick="triggerPhotoPicker()">🖼 ပုံ</button>
       <button class="btn-file" onclick="triggerDocFilePicker()">📎 ဖိုင်</button>
       <button class="btn-voice" id="voiceBtn" onclick="toggleVoiceRecording()">🎤 အသံ</button>
@@ -645,9 +793,27 @@
     const SHARD_KEY = "min_a_twat_thar_shard_v1";
     const THEME_KEY = "min_a_twat_thar_theme_v1";
     const FONT_KEY = "min_a_twat_thar_font_v1";
+    const GUIDE_SEEN_KEY = "min_a_twat_thar_guide_seen_v1";
     const AUTO_LOCK_MS = 2 * 60 * 1000;
+    const AUTO_DELETE_MS = 60 * 60 * 1000; // ၁ နာရီ (60 minutes)
     const MAX_FILE_BYTES = 650 * 1024;
     const QUICK_REACTIONS = ["❤️", "👍", "😂", "🙏"];
+
+    // အီမိုဂျီ စတေကာ ၁၂ မျိုး
+    const EMOJI_STICKERS = [
+      { emoji: "🌹", label: "နှင်းဆီပွင့်" },
+      { emoji: "💐", label: "ပန်းစည်း" },
+      { emoji: "🌷", label: "ကျူးလစ်ပန်း" },
+      { emoji: "🌺", label: "ပန်းပွင့်လှ" },
+      { emoji: "😊", label: "ပျော်ရွှင်မှု" },
+      { emoji: "🥰", label: "ချစ်ခင်မှု" },
+      { emoji: "😍", label: "နှစ်သက်မှု" },
+      { emoji: "😘", label: "အနမ်းလေး" },
+      { emoji: "😂", label: "ရယ်မောပျော်ရွှင်" },
+      { emoji: "🥳", label: "ဂုဏ်ပြုပျော်ရွှင်" },
+      { emoji: "❤️", label: "အသည်းနှလုံး" },
+      { emoji: "💖", label: "ရင်ခုန်သံ" }
+    ];
 
     // ၁။ Project 1 (Main - my-chat-app-3225a)
     const firebaseConfig_1 = {
@@ -660,110 +826,76 @@
       appId: "1:937850763046:web:b9444a77af445fa59533e7"
     };
 
-    // ၂။ Project 2 (min-atwet-thar-2) — မှတ်စုထဲက တန်ဖိုးများ အစားထိုးထည့်ရန်
+    // ၂။ Project 2 (min-atwet-thar-2)
     const firebaseConfig_2 = {
-      apiKey: "PASTE_PROJECT_2_API_KEY",
-      authDomain: "PASTE_PROJECT_2_AUTH_DOMAIN",
+      apiKey: "AIzaSyDqmehJ2gazsMiPlEvdwuk8wgm1x6Tlt-c",
+      authDomain: "min-atwet-thar-2.firebaseapp.com",
       databaseURL: "https://min-atwet-thar-2-default-rtdb.firebaseio.com",
       projectId: "min-atwet-thar-2",
-      storageBucket: "PASTE_PROJECT_2_STORAGE_BUCKET",
-      messagingSenderId: "PASTE_PROJECT_2_MESSAGING_SENDER_ID",
-      appId: "PASTE_PROJECT_2_APP_ID"
+      storageBucket: "min-atwet-thar-2.firebasestorage.app",
+      messagingSenderId: "171753166584",
+      appId: "1:171753166584:web:46430e2dc84f07513b4d0d"
     };
 
-    // ၃။ Project 3 (min-atwet-thar-3) — မှတ်စုထဲက တန်ဖိုးများ အစားထိုးထည့်ရန်
+    // ၃။ Project 3 (min-atwet-thar-3)
     const firebaseConfig_3 = {
-      apiKey: "PASTE_PROJECT_3_API_KEY",
-      authDomain: "PASTE_PROJECT_3_AUTH_DOMAIN",
+      apiKey: "AIzaSyDg2LKvlHlbTlm2zRHM1AcYUYy-Z3ebe4I",
+      authDomain: "min-atwet-thar-3.firebaseapp.com",
       databaseURL: "https://min-atwet-thar-3-default-rtdb.asia-southeast1.firebasedatabase.app",
       projectId: "min-atwet-thar-3",
-      storageBucket: "PASTE_PROJECT_3_STORAGE_BUCKET",
-      messagingSenderId: "PASTE_PROJECT_3_MESSAGING_SENDER_ID",
-      appId: "PASTE_PROJECT_3_APP_ID"
+      storageBucket: "min-atwet-thar-3.firebasestorage.app",
+      messagingSenderId: "800798138984",
+      appId: "1:800798138984:web:53d20846dbcf02c28011dd"
     };
 
-    // ၄။ Project 4 (min-atwet-thar-4) — မှတ်စုထဲက တန်ဖိုးများ အစားထိုးထည့်ရန်
+    // ၄။ Project 4 (min-atwet-thar-4)
     const firebaseConfig_4 = {
-      apiKey: "PASTE_PROJECT_4_API_KEY",
-      authDomain: "PASTE_PROJECT_4_AUTH_DOMAIN",
+      apiKey: "AIzaSyByCMPJd2NLuy6ovtXFX9K8iA3V3CRZj5g",
+      authDomain: "min-atwet-thar-4.firebaseapp.com",
       databaseURL: "https://min-atwet-thar-4-default-rtdb.firebaseio.com",
       projectId: "min-atwet-thar-4",
-      storageBucket: "PASTE_PROJECT_4_STORAGE_BUCKET",
-      messagingSenderId: "PASTE_PROJECT_4_MESSAGING_SENDER_ID",
-      appId: "PASTE_PROJECT_4_APP_ID"
+      storageBucket: "min-atwet-thar-4.firebasestorage.app",
+      messagingSenderId: "788478482621",
+      appId: "1:788478482621:web:7e8897a9db046b93e77fd4"
     };
 
-    // ၅။ Project 5 (min-atwet-thar-5) — မှတ်စုထဲက တန်ဖိုးများ အစားထိုးထည့်ရန်
+    // ၅။ Project 5 (min-atwet-thar-5)
     const firebaseConfig_5 = {
-      apiKey: "PASTE_PROJECT_5_API_KEY",
-      authDomain: "PASTE_PROJECT_5_AUTH_DOMAIN",
+      apiKey: "AIzaSyB-g6e7YHcfnzpbO7WfoCTOY-78ZghCk6A",
+      authDomain: "min-atwet-thar-5.firebaseapp.com",
       databaseURL: "https://min-atwet-thar-5-default-rtdb.europe-west1.firebasedatabase.app",
       projectId: "min-atwet-thar-5",
-      storageBucket: "PASTE_PROJECT_5_STORAGE_BUCKET",
-      messagingSenderId: "PASTE_PROJECT_5_MESSAGING_SENDER_ID",
-      appId: "PASTE_PROJECT_5_APP_ID"
+      storageBucket: "min-atwet-thar-5.firebasestorage.app",
+      messagingSenderId: "655013823784",
+      appId: "1:655013823784:web:0f9ceaa64c253979843c1d"
     };
 
     const SHARD_ORDER = ["proj1", "proj2", "proj3", "proj4", "proj5"];
 
     const SHARD_CONFIGS = {
-      proj1: { name: "app_proj_1", config: firebaseConfig_1 },
-      proj2: { name: "app_proj_2", config: firebaseConfig_2 },
-      proj3: { name: "app_proj_3", config: firebaseConfig_3 },
-      proj4: { name: "app_proj_4", config: firebaseConfig_4 },
-      proj5: { name: "app_proj_5", config: firebaseConfig_5 }
+      proj1: { name: "app_proj_1", label: "အကန့် ၁", config: firebaseConfig_1 },
+      proj2: { name: "app_proj_2", label: "အကန့် ၂", config: firebaseConfig_2 },
+      proj3: { name: "app_proj_3", label: "အကန့် ၃", config: firebaseConfig_3 },
+      proj4: { name: "app_proj_4", label: "အကန့် ၄", config: firebaseConfig_4 },
+      proj5: { name: "app_proj_5", label: "အကန့် ၅", config: firebaseConfig_5 }
     };
 
-    function isConfigComplete(cfg) {
-      return Boolean(
-        cfg &&
-        cfg.apiKey && !cfg.apiKey.startsWith("PASTE_") &&
-        cfg.databaseURL && !cfg.databaseURL.startsWith("PASTE_") &&
-        cfg.projectId && !cfg.projectId.startsWith("PASTE_")
-      );
-    }
-
     const shardDbs = {};
-
-    // Project 1 မှ Project 5 အထိ အစဉ်လိုက် Initialize လုပ်ခြင်း
     SHARD_ORDER.forEach(function(key) {
       const entry = SHARD_CONFIGS[key];
-      if (!entry || !isConfigComplete(entry.config)) return;
       try {
-        const existing = firebase.app(entry.name);
-        shardDbs[key] = existing.database();
+        shardDbs[key] = firebase.app(entry.name).database();
       } catch (e) {
-        const appInst = firebase.initializeApp(entry.config, entry.name);
-        shardDbs[key] = appInst.database();
+        shardDbs[key] = firebase.initializeApp(entry.config, entry.name).database();
       }
     });
 
-    if (!shardDbs.proj1) {
-      firebase.initializeApp(firebaseConfig_1, "app_proj_1");
-      shardDbs.proj1 = firebase.app("app_proj_1").database();
-    }
-
     function getShardDb(shardKey) {
-      const key = SHARD_CONFIGS[shardKey] ? shardKey : "proj1";
-      if (shardDbs[key]) return shardDbs[key];
-      const entry = SHARD_CONFIGS[key];
-      if (entry && isConfigComplete(entry.config)) {
-        try {
-          const inst = firebase.app(entry.name);
-          shardDbs[key] = inst.database();
-          return shardDbs[key];
-        } catch (e) {
-          const inst = firebase.initializeApp(entry.config, entry.name);
-          shardDbs[key] = inst.database();
-          return shardDbs[key];
-        }
-      }
-      return shardDbs.proj1;
+      return shardDbs[shardKey] || shardDbs.proj1;
     }
 
     let currentShard = localStorage.getItem(SHARD_KEY) || "proj1";
     if (!shardDbs[currentShard]) currentShard = "proj1";
-    document.getElementById("shardSelect").value = currentShard;
 
     let db = getShardDb(currentShard);
     let messagesRef = db.ref("messages");
@@ -797,6 +929,7 @@
     let autoLockTimer = null;
     let typingTimeout = null;
     let isSelfTyping = false;
+    let wasPartnerTyping = false;
     let mediaRecorder = null;
     let audioChunks = [];
     let isRecording = false;
@@ -806,6 +939,37 @@
     let latestPinnedData = null;
     let activePresenceRole = null;
     let messageStore = {};
+
+    // အီမိုဂျီ စတေကာ Drawer တည်ဆောက်ခြင်း
+    (function initStickerDrawer() {
+      const drawer = document.getElementById("stickerDrawer");
+      EMOJI_STICKERS.forEach(function(item) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "sticker-item-btn";
+        btn.innerHTML = '<span class="sticker-item-emoji">' + item.emoji + '</span><span class="sticker-item-label">' + item.label + '</span>';
+        btn.onclick = function() {
+          sendSticker(item.emoji, item.label);
+        };
+        drawer.appendChild(btn);
+      });
+    })();
+
+    function toggleStickerDrawer() {
+      const drawer = document.getElementById("stickerDrawer");
+      drawer.style.display = drawer.style.display === "grid" ? "none" : "grid";
+      resetAutoLockTimer();
+    }
+
+    function openUserGuide() {
+      document.getElementById("userGuideModal").style.display = "flex";
+    }
+
+    function closeUserGuide() {
+      document.getElementById("userGuideModal").style.display = "none";
+      localStorage.setItem(GUIDE_SEEN_KEY, "1");
+      resetAutoLockTimer();
+    }
 
     function getCurrentUser() {
       return document.getElementById("userName").value || "ကျွန်တော်";
@@ -863,6 +1027,114 @@
       }, { passive: true });
     });
 
+    // ၁ နာရီပြည့်သော စာ/ဖိုင်များကို စစ်ဆေးပြီး အော်တိုဖျက်ပေးသည့် စနစ်
+    function isMessageExpired(val) {
+      if (!val || !val.createdAt) return false;
+      return (Date.now() - Number(val.createdAt)) >= AUTO_DELETE_MS;
+    }
+
+    function purgeExpiredMessages() {
+      const now = Date.now();
+      Object.keys(messageStore).forEach(function(key) {
+        const item = messageStore[key];
+        if (item && item.createdAt && (now - Number(item.createdAt)) >= AUTO_DELETE_MS) {
+          messagesRef.child(key).remove().catch(function() {});
+        }
+      });
+    }
+
+    setInterval(function() {
+      purgeExpiredMessages();
+    }, 15000);
+
+    // သုံးစွဲသူ ကိုယ်တိုင် ရွေးစရာမလိုဘဲ ဒေတာလွတ်ရာချောင်ရာ (သို့) တစ်ဖက်လူရှိရာသို့ အလိုလို လမ်းညွှန်ချိတ်ဆက်ပေးသည့်စနစ်
+    function switchShardInternal(targetShard, reasonText) {
+      if (!shardDbs[targetShard]) targetShard = "proj1";
+
+      if (activePresenceRole && currentShard !== targetShard) {
+        presenceRef.child(activePresenceRole).onDisconnect().cancel();
+        presenceRef.child(activePresenceRole).set({
+          online: false,
+          lastSeen: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+        }).catch(function() {});
+      }
+
+      currentShard = targetShard;
+      localStorage.setItem(SHARD_KEY, currentShard);
+      db = getShardDb(currentShard);
+      messagesRef = db.ref("messages");
+      typingRef = db.ref("typing");
+      backgroundRef = db.ref("background");
+      pinnedRef = db.ref("pinned");
+      presenceRef = db.ref("presence");
+      recentMessagesQuery = messagesRef.orderByKey().limitToLast(60);
+
+      const label = SHARD_CONFIGS[currentShard] ? SHARD_CONFIGS[currentShard].label : "အကန့် ၁";
+      document.getElementById("autoRouteStatus").textContent = "🧭 " + label + " (" + reasonText + ")";
+
+      if (isListenerStarted) {
+        detachCurrentShardListeners();
+        bindCurrentShardListeners();
+      }
+      syncPresenceState();
+      flushQueue();
+    }
+
+    function autoRouteToBestShard() {
+      const checks = SHARD_ORDER.map(function(shardKey) {
+        const sDb = getShardDb(shardKey);
+        return Promise.all([
+          sDb.ref("messages").once("value").catch(function() { return null; }),
+          sDb.ref("presence").once("value").catch(function() { return null; })
+        ]).then(function(results) {
+          const msgSnap = results[0];
+          const presSnap = results[1];
+          const now = Date.now();
+          let activeCount = 0;
+
+          if (msgSnap && msgSnap.exists()) {
+            msgSnap.forEach(function(child) {
+              const v = child.val();
+              if (v && v.createdAt && (now - Number(v.createdAt)) >= AUTO_DELETE_MS) {
+                sDb.ref("messages").child(child.key).remove().catch(function() {});
+              } else {
+                activeCount += 1;
+              }
+            });
+          }
+
+          const pres = presSnap ? (presSnap.val() || {}) : {};
+          const partnerOnline = Boolean(pres[getPartnerUser()] && pres[getPartnerUser()].online === true);
+
+          return {
+            shardKey: shardKey,
+            activeCount: activeCount,
+            partnerOnline: partnerOnline
+          };
+        });
+      });
+
+      Promise.all(checks).then(function(stats) {
+        // ၁။ တစ်ဖက်လူ လိုင်းပေါ်ရှိနေပြီး စာမပြည့်သေးတဲ့ အကန့်ရှိရင် အရင်ချိတ်မယ်
+        const partnerRoom = stats.find(function(s) { return s.partnerOnline && s.activeCount < 45; });
+        if (partnerRoom) {
+          switchShardInternal(partnerRoom.shardKey, "တစ်ဖက်သူနှင့် ချိတ်ဆက်ပြီး");
+          return;
+        }
+
+        // ၂။ မဟုတ်ရင် စာအနည်းဆုံး (ဒေတာအလွတ်ဆုံး) ဖြစ်နေတဲ့ အကန့်ဆီ အလိုလို လမ်းညွှန်မယ်
+        let emptiest = stats[0];
+        stats.forEach(function(s) {
+          if (s.activeCount < emptiest.activeCount) {
+            emptiest = s;
+          }
+        });
+        switchShardInternal(emptiest.shardKey, "ဒေတာလွတ်ရာ အလိုလိုချိတ်ဆက်ပြီး");
+      }).catch(function() {
+        switchShardInternal(currentShard, "အလိုလို ချိတ်ဆက်ပြီး");
+      });
+    }
+
     function detachCurrentShardListeners() {
       if (!isListenerStarted) return;
       recentMessagesQuery.off();
@@ -881,6 +1153,7 @@
       latestTypingMap = {};
       latestPresenceMap = {};
       latestPinnedData = null;
+      wasPartnerTyping = false;
       refreshTypingLabel({});
       refreshPartnerStatus();
       renderPinnedBar(null);
@@ -890,11 +1163,18 @@
         const key = snap.key;
         const val = snap.val();
         if (!key || !val) return;
+
+        // ၁ နာရီပြည့်ပြီးသား စာဖြစ်နေပါက ချက်ချင်းဖျက်မည်
+        if (isMessageExpired(val)) {
+          messagesRef.child(key).remove().catch(function() {});
+          return;
+        }
+
         messageStore[key] = val;
         appendOrUpdateMessageElement(key, val);
 
         if (initialLoadDone && val.sender !== getCurrentUser()) {
-          playNotificationSound();
+          playNotificationSound(880);
           showSystemNotification(val.sender || "တစ်ဖက်သူ", formatPreviewLabel(val));
           if (!isUnlocked || document.hidden) {
             unreadIncomingCount += 1;
@@ -909,6 +1189,10 @@
         const key = snap.key;
         const val = snap.val();
         if (!key || !val) return;
+        if (isMessageExpired(val)) {
+          messagesRef.child(key).remove().catch(function() {});
+          return;
+        }
         messageStore[key] = val;
         appendOrUpdateMessageElement(key, val);
       });
@@ -946,43 +1230,6 @@
         latestPinnedData = snap.val() || null;
         renderPinnedBar(latestPinnedData);
       });
-    }
-
-    function onShardChange() {
-      const selected = document.getElementById("shardSelect").value;
-      const entry = SHARD_CONFIGS[selected];
-      if (!entry || !isConfigComplete(entry.config)) {
-        document.getElementById("sendFeedback").textContent = "ဤ Project အတွက် Config တန်ဖိုးများ ဖြည့်ရန် လိုအပ်နေပါသည်။ လက်ရှိ Project တွင် ဆက်လက်အသုံးပြုနေပါသည်။";
-        document.getElementById("shardSelect").value = currentShard;
-        return;
-      }
-
-      if (activePresenceRole) {
-        presenceRef.child(activePresenceRole).onDisconnect().cancel();
-        presenceRef.child(activePresenceRole).set({
-          online: false,
-          lastSeen: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-        }).catch(function() {});
-      }
-
-      currentShard = selected;
-      localStorage.setItem(SHARD_KEY, currentShard);
-      db = getShardDb(currentShard);
-      messagesRef = db.ref("messages");
-      typingRef = db.ref("typing");
-      backgroundRef = db.ref("background");
-      pinnedRef = db.ref("pinned");
-      presenceRef = db.ref("presence");
-      recentMessagesQuery = messagesRef.orderByKey().limitToLast(60);
-
-      if (isListenerStarted) {
-        detachCurrentShardListeners();
-        bindCurrentShardListeners();
-      }
-      syncPresenceState();
-      flushQueue();
-      document.getElementById("sendFeedback").textContent = "Project ပြောင်းလဲပြီးပါပြီ (" + entry.config.projectId + ")။";
-      resetAutoLockTimer();
     }
 
     function syncPresenceState() {
@@ -1031,6 +1278,7 @@
 
     function onUserChange() {
       localStorage.setItem(ROLE_KEY, getCurrentUser());
+      wasPartnerTyping = false;
       syncPresenceState();
       refreshTypingLabel(latestTypingMap);
       reRenderAllMessages();
@@ -1038,7 +1286,7 @@
       resetAutoLockTimer();
     }
 
-    function playNotificationSound() {
+    function playNotificationSound(freqHz) {
       try {
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
         if (!AudioCtx) return;
@@ -1046,12 +1294,12 @@
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
         osc.type = "sine";
-        osc.frequency.setValueAtTime(880, ctx.currentTime);
-        gain.gain.setValueAtTime(0.08, ctx.currentTime);
+        osc.frequency.setValueAtTime(freqHz || 880, ctx.currentTime);
+        gain.gain.setValueAtTime(0.06, ctx.currentTime);
         osc.connect(gain);
         gain.connect(ctx.destination);
         osc.start();
-        osc.stop(ctx.currentTime + 0.14);
+        osc.stop(ctx.currentTime + 0.12);
       } catch (e) {}
     }
 
@@ -1105,10 +1353,6 @@
       });
     }
 
-    function initChatListeners() {
-      bindCurrentShardListeners();
-    }
-
     function unlockApp() {
       const now = Date.now();
       const errEl = document.getElementById("pinError");
@@ -1133,16 +1377,21 @@
         }
 
         if (!isListenerStarted) {
-          initChatListeners();
+          bindCurrentShardListeners();
           isListenerStarted = true;
         } else {
           reRenderAllMessages();
           markIncomingAsRead();
         }
-        syncPresenceState();
+        autoRouteToBestShard();
         updateNewMessageAlert(unreadIncomingCount > 0);
         resetAutoLockTimer();
         flushQueue();
+
+        // ပထမဆုံး စတင်အသုံးပြုသူဖြစ်ပါက လမ်းညွှန်စနစ် အလိုလိုဖွင့်ပြခြင်း
+        if (!localStorage.getItem(GUIDE_SEEN_KEY)) {
+          openUserGuide();
+        }
       } else {
         failedPinAttempts += 1;
         if (failedPinAttempts >= 5) {
@@ -1211,19 +1460,25 @@
       flushQueue();
     });
 
+    // စာရိုက်နေစဉ် အချက်ပြစနစ် (UI Badge + အသံတိုးတိုးလေး)
     function refreshTypingLabel(typingMap) {
       const map = typingMap || {};
       const otherUser = getPartnerUser();
       const typingEl = document.getElementById("typingStatus");
-      const parts = [];
+      const partnerIsTyping = map[otherUser] === true;
 
-      if (isSelfTyping) {
-        parts.push("သင် စာရိုက်နေသည်...");
+      if (partnerIsTyping && !wasPartnerTyping && isUnlocked) {
+        playNotificationSound(620);
       }
-      if (map[otherUser] === true) {
-        parts.push(otherUser + " စာရိုက်နေသည်...");
+      wasPartnerTyping = partnerIsTyping;
+
+      if (partnerIsTyping) {
+        typingEl.innerHTML = '<span class="typing-pill">✍️ ' + otherUser + ' စာရိုက်နေသည်...</span>';
+      } else if (isSelfTyping) {
+        typingEl.innerHTML = '<span class="typing-pill">✍️ စာရိုက်နေသည်...</span>';
+      } else {
+        typingEl.innerHTML = "";
       }
-      typingEl.textContent = parts.join(" • ");
     }
 
     function setTypingState(isTyping) {
@@ -1250,6 +1505,7 @@
 
     function formatPreviewLabel(item) {
       if (!item) return "";
+      if (item.type === "sticker") return (item.emoji || "🌹") + " " + (item.label || "စတေကာ");
       if (item.type === "audio") return "[အသံမက်ဆေ့ချ်]";
       if (item.type === "image") return "[ဓာတ်ပုံ]";
       if (item.type === "file") return "[ဖိုင်: " + (item.fileName || "file") + "]";
@@ -1276,6 +1532,40 @@
       document.getElementById("replyPreviewText").textContent = "";
     }
 
+    function sendSticker(emoji, label) {
+      const sender = getCurrentUser();
+      const now = new Date();
+      const time = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      const payload = {
+        sender: sender,
+        type: "sticker",
+        emoji: emoji,
+        label: label,
+        time: time,
+        createdAt: Date.now(),
+        read: false,
+        edited: false,
+        replyTo: replyTarget ? { sender: replyTarget.sender, text: replyTarget.text } : null,
+        reactions: {}
+      };
+
+      document.getElementById("stickerDrawer").style.display = "none";
+      clearReplyTarget();
+
+      if (!navigator.onLine) {
+        enqueueMessage(payload);
+        return;
+      }
+
+      messagesRef.push(payload)
+        .then(function() {
+          document.getElementById("sendFeedback").textContent = "စတေကာ ပို့ပြီးပါပြီ (" + time + " • ၁ နာရီပြည့်လျှင် အော်တိုဖျက်မည်)";
+        })
+        .catch(function() {
+          enqueueMessage(payload);
+        });
+    }
+
     function sendMsg() {
       const msgInput = document.getElementById("msgInput");
       const feedbackEl = document.getElementById("sendFeedback");
@@ -1290,6 +1580,7 @@
         type: "text",
         text: text,
         time: time,
+        createdAt: Date.now(),
         read: false,
         edited: false,
         replyTo: replyTarget ? { sender: replyTarget.sender, text: replyTarget.text } : null,
@@ -1309,7 +1600,7 @@
       feedbackEl.textContent = "စာပို့နေသည်...";
       messagesRef.push(payload)
         .then(function() {
-          feedbackEl.textContent = "ပို့ပြီးပါပြီ (" + time + ")";
+          feedbackEl.textContent = "ပို့ပြီးပါပြီ (" + time + " • ၁ နာရီပြည့်လျှင် အော်တိုဖျက်မည်)";
         })
         .catch(function() {
           enqueueMessage(payload);
@@ -1390,6 +1681,7 @@
           type: "image",
           imageData: dataUrl,
           time: time,
+          createdAt: Date.now(),
           read: false,
           edited: false,
           replyTo: replyTarget ? { sender: replyTarget.sender, text: replyTarget.text } : null,
@@ -1402,7 +1694,7 @@
         }
         document.getElementById("sendFeedback").textContent = "ဓာတ်ပုံပို့နေသည်...";
         messagesRef.push(payload).then(function() {
-          document.getElementById("sendFeedback").textContent = "ဓာတ်ပုံ ပို့ပြီးပါပြီ (" + time + ")";
+          document.getElementById("sendFeedback").textContent = "ဓာတ်ပုံ ပို့ပြီးပါပြီ (" + time + " • ၁ နာရီပြည့်လျှင် အော်တိုဖျက်မည်)";
         }).catch(function() {
           enqueueMessage(payload);
         });
@@ -1432,6 +1724,7 @@
           fileSize: Math.max(1, Math.round(file.size / 1024)) + " KB",
           fileData: e.target.result,
           time: time,
+          createdAt: Date.now(),
           read: false,
           edited: false,
           replyTo: replyTarget ? { sender: replyTarget.sender, text: replyTarget.text } : null,
@@ -1444,7 +1737,7 @@
         }
         document.getElementById("sendFeedback").textContent = "ဖိုင်ပို့နေသည်...";
         messagesRef.push(payload).then(function() {
-          document.getElementById("sendFeedback").textContent = "ဖိုင် ပို့ပြီးပါပြီ (" + time + ")";
+          document.getElementById("sendFeedback").textContent = "ဖိုင် ပို့ပြီးပါပြီ (" + time + " • ၁ နာရီပြည့်လျှင် အော်တိုဖျက်မည်)";
         }).catch(function() {
           enqueueMessage(payload);
         });
@@ -1481,6 +1774,7 @@
                 type: "audio",
                 audioData: ev.target.result,
                 time: time,
+                createdAt: Date.now(),
                 read: false,
                 edited: false,
                 replyTo: replyTarget ? { sender: replyTarget.sender, text: replyTarget.text } : null,
@@ -1492,7 +1786,7 @@
                 return;
               }
               messagesRef.push(payload).then(function() {
-                document.getElementById("sendFeedback").textContent = "အသံမက်ဆေ့ချ် ပို့ပြီးပါပြီ။";
+                document.getElementById("sendFeedback").textContent = "အသံမက်ဆေ့ချ် ပို့ပြီးပါပြီ (၁ နာရီပြည့်လျှင် အော်တိုဖျက်မည်)။";
               }).catch(function() {
                 enqueueMessage(payload);
               });
@@ -1673,7 +1967,19 @@
       meta.appendChild(actions);
       el.appendChild(meta);
 
-      if (val.type === "image" && val.imageData) {
+      if (val.type === "sticker") {
+        const stDiv = document.createElement("div");
+        stDiv.className = "sticker-bubble";
+        stDiv.textContent = val.emoji || "🌹";
+        el.appendChild(stDiv);
+
+        if (val.label) {
+          const capDiv = document.createElement("div");
+          capDiv.className = "sticker-caption";
+          capDiv.textContent = val.label;
+          el.appendChild(capDiv);
+        }
+      } else if (val.type === "image" && val.imageData) {
         const img = document.createElement("img");
         img.className = "msg-image";
         img.src = val.imageData;
@@ -1732,7 +2038,7 @@
       const footer = document.createElement("div");
       footer.className = "msg-footer";
       const timeSpan = document.createElement("span");
-      timeSpan.textContent = (val.time || "") + (val.edited ? " (ပြင်ထားသည်)" : "");
+      timeSpan.textContent = (val.time || "") + (val.edited ? " (ပြင်ထားသည်)" : "") + " • ⏳၁နာရီ";
       const readSpan = document.createElement("span");
       readSpan.textContent = isMine ? (val.read ? "ဖတ်ပြီး ✓✓" : "ပို့ပြီး ✓") : "";
       footer.appendChild(timeSpan);
