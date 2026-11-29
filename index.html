@@ -6,53 +6,116 @@
   <title>မင်းအတွက်သာ (သီးသန့်)</title>
 
   <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#c81e47">
+  <meta name="theme-color" content="#c81e47">
   <style>
     body {
-  font-family: sans-serif;
-  background: #f2f2f2;
-  margin: 0;
-  padding: 0;
-}
+      font-family: sans-serif;
+      background: #f2f2f2;
+      margin: 0;
+      padding: 0;
+    }
     .chat-box {
-  width: 100%;
-  max-width: 100%;
-  min-height: 100vh;
-  background: #ffffff;
-  border-radius: 0;
-  padding: 15px;
-  box-sizing: border-box;
-}
-  
+      width: 100%;
+      max-width: 100%;
+      min-height: 100vh;
+      background: #ffffff;
+      border-radius: 0;
+      padding: 15px;
+      box-sizing: border-box;
+    }
     .header-row {
       display: flex;
       align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
       gap: 8px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
-    .app-logo {
-      width: 28px;
-      height: 28px;
-      flex-shrink: 0;
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
     .header-row h3 {
       margin: 0;
       font-size: 17px;
       color: #222222;
     }
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .btn-del-read {
+      padding: 6px 9px;
+      font-size: 12px;
+      background: #ef6c00;
+      color: #ffffff;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .btn-clear {
+      padding: 6px 9px;
+      font-size: 12px;
+      background: #c62828;
+      color: #ffffff;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .btn-lock {
+      padding: 6px 9px;
+      font-size: 12px;
+      background: #455a64;
+      color: #ffffff;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .status-bar {
+      font-size: 12px;
+      margin-bottom: 6px;
+      color: #2e7d32;
+    }
+    .status-offline {
+      color: #d84315;
+    }
+    .new-msg-alert {
+      display: none;
+      background: #fff3cd;
+      border: 1px solid #ffc107;
+      color: #664d03;
+      padding: 8px 10px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: bold;
+      margin-bottom: 8px;
+      cursor: pointer;
+    }
     .name-row {
       margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
-    .name-row input {
-      width: 100%;
+    .name-row label {
+      font-size: 13px;
+      font-weight: bold;
+      color: #333333;
+      white-space: nowrap;
+    }
+    .name-row select {
+      flex: 1;
       box-sizing: border-box;
       padding: 8px;
       border: 1px solid #cccccc;
       border-radius: 6px;
       background: #fafafa;
+      font-size: 14px;
     }
     .messages {
-      height: 260px;
+      height: 300px;
       overflow-y: auto;
       border: 1px solid #dddddd;
       padding: 10px;
@@ -68,6 +131,7 @@
       border-radius: 10px;
       margin-bottom: 8px;
       word-wrap: break-word;
+      position: relative;
     }
     .msg-mine {
       align-self: flex-end;
@@ -84,6 +148,28 @@
       margin-bottom: 3px;
       font-weight: bold;
       opacity: 0.85;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .msg-del {
+      background: transparent;
+      color: inherit;
+      padding: 0 4px;
+      font-size: 13px;
+      line-height: 1;
+      opacity: 0.75;
+      cursor: pointer;
+    }
+    .msg-del:hover {
+      opacity: 1;
+    }
+    .msg-read-status {
+      font-size: 10px;
+      margin-top: 4px;
+      text-align: right;
+      opacity: 0.85;
     }
     .input-row {
       display: flex;
@@ -95,7 +181,7 @@
       border: 1px solid #cccccc;
       border-radius: 6px;
     }
-    button {
+    button.btn-send {
       padding: 8px 14px;
       border: none;
       background: #1976d2;
@@ -103,27 +189,119 @@
       border-radius: 6px;
       cursor: pointer;
     }
+
+    /* PIN Lock Overlay */
+    #pinScreen {
+      position: fixed;
+      inset: 0;
+      background: #1a1a1a;
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 9999;
+      text-align: center;
+    }
+    #pinScreen h3 {
+      margin: 0 0 8px 0;
+    }
+    #pinScreen p {
+      margin: 0 0 14px 0;
+      font-size: 13px;
+      color: #cccccc;
+    }
+    #lockNewMsgBadge {
+      display: none;
+      background: #c81e47;
+      color: #ffffff;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: bold;
+      margin-bottom: 12px;
+    }
+    #pinInput {
+      width: 160px;
+      padding: 10px;
+      font-size: 18px;
+      text-align: center;
+      letter-spacing: 6px;
+      border-radius: 6px;
+      border: none;
+      margin-bottom: 10px;
+    }
+    #pinBtn {
+      padding: 8px 20px;
+      background: #c81e47;
+      color: #ffffff;
+      border: none;
+      border-radius: 6px;
+      font-size: 15px;
+      cursor: pointer;
+    }
+    #pinError {
+      color: #ff8a80;
+      font-size: 13px;
+      margin-top: 8px;
+      min-height: 18px;
+    }
   </style>
+
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 </head>
 <body>
-  <div class="chat-box">
+  <div id="pinScreen">
+    <h3>မင်းအတွက်သာ</h3>
+    <div id="lockNewMsgBadge"></div>
+    <p>PIN နံပါတ် ရိုက်ထည့်ပါ</p>
+    <input type="password" id="pinInput" maxlength="6" inputmode="numeric" placeholder="••••••">
+    <button id="pinBtn" onclick="unlockApp()">ဖွင့်မယ်</button>
+    <div id="pinError"></div>
+  </div>
+
+  <div class="chat-box" id="mainApp" style="display:none;">
     <div class="header-row">
-<img src="7124.jpg" alt="Logo" style="width:28px;height:28px;border-radius:50%;object-fit:cover;object-position:center 35%;">
-      <h3>မင်းအတွက်သာ (သီးသန့်)</h3>
+      <div class="header-left">
+        <img src="7124.jpg" alt="Logo" style="width:28px;height:28px;border-radius:50%;object-fit:cover;object-position:center 35%;">
+        <h3>မင်းအတွက်သာ (သီးသန့်)</h3>
+      </div>
+      <div class="header-actions">
+        <button class="btn-del-read" onclick="deleteReadMessages()">ဖတ်ပြီးစာဖျက်</button>
+        <button class="btn-clear" onclick="clearAllMessages()">စာရှင်းမယ်</button>
+        <button class="btn-lock" onclick="lockApp()">Lock</button>
+      </div>
     </div>
+
+    <div class="status-bar" id="netStatus">လိုင်းအခြေအနေ စစ်ဆေးနေသည်...</div>
+
+    <div class="new-msg-alert" id="newMsgBanner" onclick="dismissNewAlert()">
+      စာအသစ် ရောက်နေပါသည် (နှိပ်၍ ကြည့်ပါ)
+    </div>
+
     <div class="name-row">
-      <input type="text" id="userName" placeholder="သင့်နာမည် ရိုက်ထည့်ပါ..." value="ကျွန်တော်">
+      <label for="userName">အသုံးပြုသူ :</label>
+      <select id="userName" onchange="onUserChange()">
+        <option value="ကျွန်တော်">ကျွန်တော်</option>
+        <option value="သူမ">သူမ</option>
+      </select>
     </div>
-    <div class="messages" id="messages"></div>
+
+    <div class="messages" id="messages" onclick="dismissNewAlert()"></div>
+
     <div class="input-row">
       <input type="text" id="msgInput" placeholder="စာရိုက်ပါ...">
-      <button onclick="sendMsg()">ပို့မယ်</button>
+      <button class="btn-send" onclick="sendMsg()">ပို့မယ်</button>
     </div>
   </div>
 
   <script>
+    const APP_PIN = "433972";
+    const QUEUE_KEY = "min_a_twat_thar_queue_v1";
+    const ROLE_KEY = "min_a_twat_thar_role_v1";
+
     const firebaseConfig = {
       apiKey: "AIzaSyA7HEDOOiMfvzl_keq_X6fHlNGbiRnTmzk",
       authDomain: "my-chat-app-3225a.firebaseapp.com",
@@ -137,51 +315,344 @@
     firebase.initializeApp(firebaseConfig);
     const db = firebase.database();
     const messagesRef = db.ref("messages");
+    const recentMessagesQuery = messagesRef.orderByKey().limitToLast(50);
+
+    // သိမ်းထားတဲ့ ကျွန်တော် / သူမ ရွေးချယ်မှုကို ပြန်ယူခြင်း
+    const savedRole = localStorage.getItem(ROLE_KEY);
+    if (savedRole === "ကျွန်တော်" || savedRole === "သူမ") {
+      document.getElementById("userName").value = savedRole;
+    }
+
+    let isUnlocked = false;
+    let isListenerStarted = false;
+    let initialLoadDone = false;
+    let unreadIncomingCount = 0;
+    const messageStore = {};
+
+    function getCurrentUser() {
+      return document.getElementById("userName").value || "ကျွန်တော်";
+    }
+
+    function onUserChange() {
+      localStorage.setItem(ROLE_KEY, getCurrentUser());
+      reRenderAllMessages();
+    }
+
+    function playNotificationSound() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(880, ctx.currentTime);
+        gain.gain.setValueAtTime(0.08, ctx.currentTime);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.14);
+      } catch (e) {}
+    }
+
+    function updateNewMessageAlert(hasNew) {
+      const banner = document.getElementById("newMsgBanner");
+      const badge = document.getElementById("lockNewMsgBadge");
+
+      if (hasNew && unreadIncomingCount > 0) {
+        document.title = "(" + unreadIncomingCount + " စာသစ်) မင်းအတွက်သာ";
+        if (isUnlocked) {
+          banner.style.display = "block";
+          banner.textContent = "စာအသစ် " + unreadIncomingCount + " စောင် ရောက်နေပါသည် (နှိပ်၍ ကြည့်ပါ)";
+          badge.style.display = "none";
+        } else {
+          banner.style.display = "none";
+          badge.style.display = "inline-block";
+          badge.textContent = "စာအသစ် " + unreadIncomingCount + " စောင် ရောက်နေပါသည်";
+        }
+      } else {
+        document.title = "မင်းအတွက်သာ (သီးသန့်)";
+        banner.style.display = "none";
+        badge.style.display = "none";
+      }
+    }
+
+    function dismissNewAlert() {
+      unreadIncomingCount = 0;
+      updateNewMessageAlert(false);
+      markIncomingAsRead();
+      const msgList = document.getElementById("messages");
+      msgList.scrollTop = msgList.scrollHeight;
+    }
+
+    function markIncomingAsRead() {
+      if (!isUnlocked) return;
+      const currentUser = getCurrentUser();
+      Object.keys(messageStore).forEach(function(key) {
+        const m = messageStore[key];
+        if (m && m.sender !== currentUser && !m.read) {
+          messagesRef.child(key).update({ read: true });
+        }
+      });
+    }
+
+    function unlockApp() {
+      const entered = document.getElementById("pinInput").value.trim();
+      const errEl = document.getElementById("pinError");
+      if (entered === APP_PIN) {
+        errEl.textContent = "";
+        isUnlocked = true;
+        document.getElementById("pinScreen").style.display = "none";
+        document.getElementById("mainApp").style.display = "block";
+        document.getElementById("pinInput").value = "";
+
+        if (!isListenerStarted) {
+          initChatListeners();
+          isListenerStarted = true;
+        } else {
+          reRenderAllMessages();
+          markIncomingAsRead();
+        }
+        updateNewMessageAlert(unreadIncomingCount > 0);
+        flushQueue();
+      } else {
+        errEl.textContent = "PIN မှားနေပါတယ်၊ ပြန်စမ်းကြည့်ပါ။";
+      }
+    }
+
+    function lockApp() {
+      isUnlocked = false;
+      document.getElementById("mainApp").style.display = "none";
+      document.getElementById("pinScreen").style.display = "flex";
+      updateNewMessageAlert(unreadIncomingCount > 0);
+      document.getElementById("pinInput").focus();
+    }
+
+    document.getElementById("pinInput").addEventListener("keydown", function(event) {
+      if (event.key === "Enter") {
+        unlockApp();
+      }
+    });
+
+    function updateNetStatus() {
+      const el = document.getElementById("netStatus");
+      const qCount = getQueue().length;
+      if (navigator.onLine) {
+        el.className = "status-bar";
+        el.textContent = qCount > 0
+          ? "အွန်လိုင်း • မပို့ရသေးတဲ့စာ " + qCount + " ခု ပြန်ပို့နေသည်..."
+          : "အွန်လိုင်း ချိတ်ဆက်ထားသည်";
+      } else {
+        el.className = "status-bar status-offline";
+        el.textContent = "အော့ဖလိုင်း / လိုင်းအားနည်း • စာများကို ခဏသိမ်းထားမည် (" + qCount + ")";
+      }
+    }
+
+    function getQueue() {
+      try {
+        return JSON.parse(localStorage.getItem(QUEUE_KEY) || "[]");
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveQueue(arr) {
+      localStorage.setItem(QUEUE_KEY, JSON.stringify(arr));
+      updateNetStatus();
+    }
+
+    function enqueueMessage(payload) {
+      const q = getQueue();
+      q.push(payload);
+      saveQueue(q);
+    }
+
+    function flushQueue() {
+      if (!navigator.onLine) return;
+      const q = getQueue();
+      if (q.length === 0) {
+        updateNetStatus();
+        return;
+      }
+      const remaining = [];
+      q.forEach(function(item) {
+        messagesRef.push(item).catch(function() {
+          remaining.push(item);
+        });
+      });
+      saveQueue(remaining);
+    }
+
+    window.addEventListener("online", function() {
+      updateNetStatus();
+      flushQueue();
+    });
+    window.addEventListener("offline", updateNetStatus);
 
     function sendMsg() {
-      const nameInput = document.getElementById("userName");
       const msgInput = document.getElementById("msgInput");
-      const sender = nameInput.value.trim() || "အမည်မသိ";
+      const sender = getCurrentUser();
       const text = msgInput.value.trim();
       if (text === "") return;
 
       const now = new Date();
       const time = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-
-      messagesRef.push({
+      const payload = {
         sender: sender,
         text: text,
-        time: time
-      });
+        time: time,
+        read: false
+      };
 
       msgInput.value = "";
       msgInput.focus();
+
+      if (!navigator.onLine) {
+        enqueueMessage(payload);
+        return;
+      }
+
+      messagesRef.push(payload).catch(function() {
+        enqueueMessage(payload);
+      });
     }
 
-    messagesRef.on("child_added", function(snapshot) {
-      const data = snapshot.val();
-      if (!data) return;
+    function deleteOneMessage(key) {
+      if (!key) return;
+      if (!confirm("ဒီစာကို ဖျက်မှာ သေချာပါသလား?")) return;
+      messagesRef.child(key).remove();
+    }
 
-      const currentUser = (document.getElementById("userName").value.trim() || "ကျွန်တော်");
-      const senderName = data.sender || "အမည်မသိ";
+    function deleteReadMessages() {
+      const readKeys = Object.keys(messageStore).filter(function(key) {
+        return messageStore[key] && messageStore[key].read === true;
+      });
+
+      if (readKeys.length === 0) {
+        alert("ဖတ်ပြီးသား စာမရှိသေးပါ။");
+        return;
+      }
+
+      if (!confirm("ဖတ်ပြီးသား စာ " + readKeys.length + " ခုကို ဖျက်မှာ သေချာပါသလား?")) return;
+
+      readKeys.forEach(function(key) {
+        messagesRef.child(key).remove();
+      });
+    }
+
+    function clearAllMessages() {
+      if (!confirm("စာတွေအားလုံးကို ရှင်းပစ်မှာ သေချာပါသလား?")) return;
+      messagesRef.remove();
+    }
+
+    function createMessageElement(key, data) {
+      const currentUser = getCurrentUser();
+      const senderName = data.sender || "ကျွန်တော်";
       const isMine = (senderName === currentUser);
 
-      const msgList = document.getElementById("messages");
       const div = document.createElement("div");
+      div.id = "msg_" + key;
       div.className = "msg " + (isMine ? "msg-mine" : "msg-other");
 
       const meta = document.createElement("div");
       meta.className = "msg-meta";
-      meta.textContent = senderName + " • " + (data.time || "");
+
+      const metaText = document.createElement("span");
+      metaText.textContent = senderName + " • " + (data.time || "");
+
+      const delBtn = document.createElement("button");
+      delBtn.className = "msg-del";
+      delBtn.title = "ဖျက်မည်";
+      delBtn.textContent = "×";
+      delBtn.onclick = function(e) {
+        e.stopPropagation();
+        deleteOneMessage(key);
+      };
+
+      meta.appendChild(metaText);
+      meta.appendChild(delBtn);
 
       const body = document.createElement("div");
       body.textContent = data.text || "";
 
+      const readEl = document.createElement("div");
+      readEl.className = "msg-read-status";
+      readEl.textContent = data.read ? "ဖတ်ပြီး ✓✓" : "မဖတ်ရသေး ✓";
+
       div.appendChild(meta);
       div.appendChild(body);
-      msgList.appendChild(div);
+      div.appendChild(readEl);
+      return div;
+    }
+
+    function renderMessage(key, data) {
+      if (!data) return;
+      const existing = document.getElementById("msg_" + key);
+      const msgList = document.getElementById("messages");
+      const newEl = createMessageElement(key, data);
+
+      if (existing) {
+        msgList.replaceChild(newEl, existing);
+      } else {
+        msgList.appendChild(newEl);
+        msgList.scrollTop = msgList.scrollHeight;
+      }
+    }
+
+    function reRenderAllMessages() {
+      const msgList = document.getElementById("messages");
+      msgList.innerHTML = "";
+      Object.keys(messageStore).forEach(function(key) {
+        renderMessage(key, messageStore[key]);
+      });
       msgList.scrollTop = msgList.scrollHeight;
-    });
+    }
+
+    function initChatListeners() {
+      updateNetStatus();
+
+      recentMessagesQuery.once("value", function() {
+        initialLoadDone = true;
+      });
+
+      recentMessagesQuery.on("child_added", function(snapshot) {
+        const key = snapshot.key;
+        const data = snapshot.val();
+        if (!data) return;
+
+        messageStore[key] = data;
+        renderMessage(key, data);
+
+        const currentUser = getCurrentUser();
+        if (data.sender !== currentUser) {
+          if (isUnlocked) {
+            if (!data.read) {
+              messagesRef.child(key).update({ read: true });
+            }
+          } else if (initialLoadDone && !data.read) {
+            unreadIncomingCount += 1;
+            playNotificationSound();
+            updateNewMessageAlert(true);
+          }
+        }
+      });
+
+      recentMessagesQuery.on("child_changed", function(snapshot) {
+        const key = snapshot.key;
+        const data = snapshot.val();
+        if (!data) return;
+
+        messageStore[key] = data;
+        renderMessage(key, data);
+      });
+
+      messagesRef.on("child_removed", function(snapshot) {
+        const key = snapshot.key;
+        delete messageStore[key];
+        const el = document.getElementById("msg_" + key);
+        if (el) el.remove();
+      });
+    }
 
     document.getElementById("msgInput").addEventListener("keydown", function(event) {
       if (event.key === "Enter") {
