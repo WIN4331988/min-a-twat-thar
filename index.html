@@ -325,6 +325,50 @@
       height: 32px;
     }
 
+    .file-card {
+      margin-top: 4px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: rgba(0, 0, 0, 0.14);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .msg-other .file-card {
+      background: rgba(0, 0, 0, 0.06);
+    }
+
+    .file-info {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .file-name {
+      font-size: 13px;
+      font-weight: bold;
+      word-break: break-all;
+    }
+
+    .file-size {
+      font-size: 11px;
+      opacity: 0.85;
+    }
+
+    .file-dl-btn {
+      padding: 5px 8px;
+      border: none;
+      border-radius: 6px;
+      background: #0288d1;
+      color: #ffffff;
+      font-size: 11px;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
     .reactions-row {
       display: flex;
       align-items: center;
@@ -398,9 +442,10 @@
     }
 
     button.btn-photo,
+    button.btn-file,
     button.btn-voice,
     button.btn-send {
-      padding: 8px 9px;
+      padding: 8px 8px;
       border: none;
       color: #ffffff;
       border-radius: 6px;
@@ -410,9 +455,10 @@
     }
 
     button.btn-photo { background: #6a1b9a; }
+    button.btn-file { background: #00695c; }
     button.btn-voice { background: #2e7d32; }
     button.btn-voice.recording { background: #c62828; }
-    button.btn-send { background: #1976d2; padding: 8px 13px; }
+    button.btn-send { background: #1976d2; padding: 8px 12px; }
 
     /* PIN Lock Overlay */
     #pinScreen {
@@ -520,6 +566,7 @@
 
   <input type="file" id="bgFileInput" accept="image/*" style="display:none;" onchange="handleBgFileSelected(event)">
   <input type="file" id="photoFileInput" accept="image/*" style="display:none;" onchange="handlePhotoFileSelected(event)">
+  <input type="file" id="docFileInput" accept=".doc,.docx,.txt,.pdf,.xls,.xlsx,.csv,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/pdf,text/plain" style="display:none;" onchange="handleDocFileSelected(event)">
 
   <div class="chat-box" id="mainApp" style="display:none;">
     <div class="header-row">
@@ -575,6 +622,7 @@
     <div class="input-row">
       <input type="text" id="msgInput" placeholder="စာရိုက်ပါ...">
       <button class="btn-photo" onclick="triggerPhotoPicker()">🖼 ပုံ</button>
+      <button class="btn-file" onclick="triggerDocFilePicker()">📎 ဖိုင်</button>
       <button class="btn-voice" id="voiceBtn" onclick="toggleVoiceRecording()">🎤 အသံ</button>
       <button class="btn-send" onclick="sendMsg()">ပို့မယ်</button>
     </div>
@@ -587,6 +635,7 @@
     const THEME_KEY = "min_a_twat_thar_theme_v1";
     const FONT_KEY = "min_a_twat_thar_font_v1";
     const AUTO_LOCK_MS = 2 * 60 * 1000;
+    const MAX_FILE_BYTES = 650 * 1024;
 
     const firebaseConfig = {
       apiKey: "AIzaSyA7HEDOOiMfvzl_keq_X6fHlNGbiRnTmzk",
@@ -897,7 +946,7 @@
       const q = getQueue();
       q.push(payload);
       saveQueue(q);
-      document.getElementById("sendFeedback").textContent = "လိုင်းမကောင်းသဖြင့် စာကို ခဏသိမ်းထားပါသည် (လိုင်းရရင် အလိုလိုပို့မည်)။";
+      document.getElementById("sendFeedback").textContent = "လိုင်းမကောင်းသဖြင့် စာ/ဖိုင်ကို ခဏသိမ်းထားပါသည် (လိုင်းရရင် အလိုလိုပို့မည်)။";
     }
 
     function flushQueue() {
@@ -920,7 +969,6 @@
 
     function refreshTypingLabel(typingMap) {
       const map = typingMap || {};
-      const currentUser = getCurrentUser();
       const otherUser = getPartnerUser();
       const typingEl = document.getElementById("typingStatus");
       const parts = [];
@@ -950,13 +998,21 @@
       }, 1500);
     });
 
+    function formatPreviewLabel(item) {
+      if (!item) return "";
+      if (item.type === "audio") return "[အသံမက်ဆေ့ချ်]";
+      if (item.type === "image") return "[ဓာတ်ပုံ]";
+      if (item.type === "file") return "[ဖိုင်: " + (item.fileName || "file") + "]";
+      return item.text || "";
+    }
+
     function setReplyTarget(key) {
       const item = messageStore[key];
       if (!item) return;
       replyTarget = {
         key: key,
         sender: item.sender || "ကျွန်တော်",
-        text: item.type === "audio" ? "[အသံမက်ဆေ့ချ်]" : (item.type === "image" ? "[ဓာတ်ပုံ]" : (item.text || ""))
+        text: formatPreviewLabel(item)
       };
       const bar = document.getElementById("replyPreviewBar");
       document.getElementById("replyPreviewText").textContent = "↩ " + replyTarget.sender + " ကို ပြန်ဖြေရန်: " + replyTarget.text;
@@ -1106,6 +1162,77 @@
       });
     }
 
+    function formatFileSize(bytes) {
+      if (!bytes || bytes <= 0) return "0 KB";
+      if (bytes < 1024) return bytes + " B";
+      return Math.max(1, Math.round(bytes / 1024)) + " KB";
+    }
+
+    function triggerDocFilePicker() {
+      document.getElementById("docFileInput").value = "";
+      document.getElementById("docFileInput").click();
+    }
+
+    function handleDocFileSelected(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const feedbackEl = document.getElementById("sendFeedback");
+
+      if (file.size > MAX_FILE_BYTES) {
+        feedbackEl.textContent = "ဖိုင်ဆိုဒ် 650KB ထက် ကျော်နေပါသည်။ ဖိုင်ငယ် (Word / Text / PDF) တစ်ခု ရွေးပါ။";
+        return;
+      }
+
+      feedbackEl.textContent = "ဖိုင် ပြင်ဆင်နေသည်...";
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const fileData = e.target.result;
+        if (!fileData) return;
+
+        const now = new Date();
+        const time = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        const payload = {
+          sender: getCurrentUser(),
+          type: "file",
+          fileName: file.name,
+          fileSize: file.size,
+          fileMime: file.type || "application/octet-stream",
+          fileData: fileData,
+          text: "[ဖိုင်: " + file.name + "]",
+          time: time,
+          read: false,
+          edited: false,
+          replyTo: replyTarget ? { sender: replyTarget.sender, text: replyTarget.text } : null,
+          reactions: {}
+        };
+
+        clearReplyTarget();
+        if (!navigator.onLine) {
+          enqueueMessage(payload);
+        } else {
+          messagesRef.push(payload)
+            .then(function() {
+              feedbackEl.textContent = "ဖိုင် ပို့ပြီးပါပြီ (" + file.name + ")";
+            })
+            .catch(function() {
+              enqueueMessage(payload);
+            });
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function downloadMessageFile(key) {
+      const item = messageStore[key];
+      if (!item || item.type !== "file" || !item.fileData) return;
+      const a = document.createElement("a");
+      a.href = item.fileData;
+      a.download = item.fileName || "attachment";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    }
+
     function toggleVoiceRecording() {
       const btn = document.getElementById("voiceBtn");
       const feedbackEl = document.getElementById("sendFeedback");
@@ -1201,7 +1328,7 @@
       pinnedRef.set({
         key: key,
         sender: item.sender || "ကျွန်တော်",
-        text: item.type === "audio" ? "[အသံမက်ဆေ့ချ်]" : (item.type === "image" ? "[ဓာတ်ပုံ]" : (item.text || ""))
+        text: formatPreviewLabel(item)
       });
     }
 
@@ -1299,7 +1426,7 @@
     function matchesSearchFilter(data) {
       const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
       if (!q) return true;
-      const hay = ((data.text || "") + " " + (data.sender || "")).toLowerCase();
+      const hay = ((data.text || "") + " " + (data.fileName || "") + " " + (data.sender || "")).toLowerCase();
       return hay.indexOf(q) !== -1;
     }
 
@@ -1396,6 +1523,35 @@
         audioEl.controls = true;
         audioEl.src = data.audioData;
         div.appendChild(audioEl);
+      } else if (data.type === "file" && data.fileData) {
+        const card = document.createElement("div");
+        card.className = "file-card";
+
+        const info = document.createElement("div");
+        info.className = "file-info";
+
+        const fName = document.createElement("span");
+        fName.className = "file-name";
+        fName.textContent = "📄 " + (data.fileName || "file");
+
+        const fSize = document.createElement("span");
+        fSize.className = "file-size";
+        fSize.textContent = formatFileSize(data.fileSize);
+
+        info.appendChild(fName);
+        info.appendChild(fSize);
+
+        const dlBtn = document.createElement("button");
+        dlBtn.className = "file-dl-btn";
+        dlBtn.textContent = "⬇ Download";
+        dlBtn.onclick = function(e) {
+          e.stopPropagation();
+          downloadMessageFile(key);
+        };
+
+        card.appendChild(info);
+        card.appendChild(dlBtn);
+        div.appendChild(card);
       } else {
         const body = document.createElement("div");
         body.textContent = data.text || "";
