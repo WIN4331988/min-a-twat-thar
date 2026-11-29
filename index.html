@@ -928,7 +928,7 @@
         <option value="သူမ">သူမ</option>
       </select>
 
-      <span class="route-badge" id="autoRouteStatus">🧭 အလွတ်ဆုံးလမ်းကြောင်း ရှာနေသည်...</span>
+      <span class="route-badge" id="autoRouteStatus">🧭 အခန်း ၁ နှင့် ချိတ်ဆက်နေသည်...</span>
 
       <input type="text" class="search-box" id="searchInput" placeholder="🔍 စာရှာရန်..." oninput="reRenderAllMessages()">
     </div>
@@ -985,12 +985,12 @@
         ]
       },
       {
-        title: "၅-ကန့် ချိတ်ဆက်မှုနှင့် အလိုလို လမ်းညွှန်စနစ်",
-        subtitle: "Database ၅ ခုကို ခွဲဝေအသုံးပြုထားပြီး သုံးစွဲသူ ကိုယ်တိုင် ဝင်ချင်တဲ့နေရာကို ရွေးနေစရာ မလိုဘဲ စနစ်က အကောင်းဆုံးနေရာကို အလိုလို ပို့ပေးပါတယ်။",
+        title: "အခန်း ၁ သီးသန့်ချိတ်ဆက်မှု (နောင်တွင် အကန့်ခွဲထပ်ထည့်နိုင်သည်)",
+        subtitle: "လက်ရှိတွင် ပိုင်ရှင်နှင့် ပါတနာအတွက် အခန်း ၁ ကို တိုက်ရိုက်ချိတ်ဆက်ထားပြီး နောင်တွင် အခြားသူများအတွက် ကျန်အကန့်များကို ထပ်မံပေါင်းချိတ်နိုင်ပါတယ်။",
         items: [
-          { head: "ကိုယ်တိုင်ရွေးစရာ မလိုသော Auto-Route", desc: "App ဖွင့်လိုက်တာနဲ့ အကန့် ၅ ခုလုံးကို တစ်ပြိုင်နက် စစ်ဆေးပြီး တစ်ဖက်လူ Online ရှိနေတဲ့ အခန်း သို့မဟုတ် ဒေတာအနည်းဆုံး အလွတ်ဆုံး အကန့်ဆီ အလိုလို ချိတ်ဆက်ပေးပါတယ်။" },
-          { head: "သိုလှောင်မှု ခံနိုင်ရည် ပိုကောင်းခြင်း", desc: "Database တစ်ခုတည်း ထူထပ်ပြီး နှေးသွားတာမျိုး မဖြစ်အောင် ၅ ခု ခွဲဝေထားတဲ့အတွက် စာပို့စာဖတ် ပိုမြန်စေပါတယ်။" },
-          { head: "လက်ရှိရောက်နေသော လမ်းကြောင်းပြ", desc: "အသုံးပြုသူ ဘေးက Badge မှာ ဘယ်အကန့်နဲ့ ဘာကြောင့် ချိတ်ဆက်ထားတယ်ဆိုတာ ရှင်းရှင်းလင်းလင်း ပြပေးနေပါတယ်။" }
+          { head: "အခန်း ၁ တိုက်ရိုက်ချိတ်ဆက်ခြင်း", desc: "ဖုန်းနှင့် ကွန်ပျူတာ နှစ်ခုလုံးကို အခန်း ၁ ထဲတွင် တူညီစွာ ချိတ်ဆက်ထားသဖြင့် အခန်းကွဲပြီး စာမရောက်ခြင်း မဖြစ်စေပါ။" },
+          { head: "နောင်တွင် အကန့်ခွဲထပ်ထည့်နိုင်ခြင်း", desc: "ကျန်ပရောဂျက် Config များကို မှတ်ချက်အဖြစ် သိမ်းထားပြီး လိုအပ်သည့်အခါ ပြန်လည်ပေါင်းစပ် အသုံးပြုနိုင်ပါသည်။" },
+          { head: "လက်ရှိရောက်နေသော လမ်းကြောင်းပြ", desc: "အသုံးပြုသူ ဘေးက Badge မှာ ချိတ်ဆက်ထားသော အခန်းအခြေအနေကို ရှင်းလင်းစွာ ပြပေးနေပါတယ်။" }
         ]
       },
       {
@@ -1046,6 +1046,7 @@
       { emoji: "💖", label: "ရင်ခုန်သံ" }
     ];
 
+    /* ပရောဂျက် ၁ (လက်ရှိ အသုံးပြုမည့် အခန်း ၁) */
     const firebaseConfig_1 = {
       apiKey: "AIzaSyA7HEDOOiMfvzl_keq_X6fHlNGbiRnTmzk",
       authDomain: "my-chat-app-3225a.firebaseapp.com",
@@ -1056,54 +1057,17 @@
       appId: "1:937850763046:web:b9444a77af445fa59533e7"
     };
 
-    const firebaseConfig_2 = {
-      apiKey: "AIzaSyDqmehJ2gazsMiPlEvdwuk8wgm1x6Tlt-c",
-      authDomain: "min-atwet-thar-2.firebaseapp.com",
-      databaseURL: "https://min-atwet-thar-2-default-rtdb.firebaseio.com",
-      projectId: "min-atwet-thar-2",
-      storageBucket: "min-atwet-thar-2.firebasestorage.app",
-      messagingSenderId: "171753166584",
-      appId: "1:171753166584:web:46430e2dc84f07513b4d0d"
-    };
+    /* နောင်မှ ပြန်ပေါင်းချိတ်ရန် သိမ်းထားသော ပရောဂျက် ၂ - ၅ Config များ:
+    const firebaseConfig_2 = { ... };
+    const firebaseConfig_3 = { ... };
+    const firebaseConfig_4 = { ... };
+    const firebaseConfig_5 = { ... };
+    */
 
-    const firebaseConfig_3 = {
-      apiKey: "AIzaSyDg2LKvlHlbTlm2zRHM1AcYUYy-Z3ebe4I",
-      authDomain: "min-atwet-thar-3.firebaseapp.com",
-      databaseURL: "https://min-atwet-thar-3-default-rtdb.asia-southeast1.firebasedatabase.app",
-      projectId: "min-atwet-thar-3",
-      storageBucket: "min-atwet-thar-3.firebasestorage.app",
-      messagingSenderId: "800798138984",
-      appId: "1:800798138984:web:53d20846dbcf02c28011dd"
-    };
-
-    const firebaseConfig_4 = {
-      apiKey: "AIzaSyByCMPJd2NLuy6ovtXFX9K8iA3V3CRZj5g",
-      authDomain: "min-atwet-thar-4.firebaseapp.com",
-      databaseURL: "https://min-atwet-thar-4-default-rtdb.firebaseio.com",
-      projectId: "min-atwet-thar-4",
-      storageBucket: "min-atwet-thar-4.firebasestorage.app",
-      messagingSenderId: "788478482621",
-      appId: "1:788478482621:web:7e8897a9db046b93e77fd4"
-    };
-
-    const firebaseConfig_5 = {
-      apiKey: "AIzaSyB-g6e7YHcfnzpbO7WfoCTOY-78ZghCk6A",
-      authDomain: "min-atwet-thar-5.firebaseapp.com",
-      databaseURL: "https://min-atwet-thar-5-default-rtdb.europe-west1.firebasedatabase.app",
-      projectId: "min-atwet-thar-5",
-      storageBucket: "min-atwet-thar-5.firebasestorage.app",
-      messagingSenderId: "655013823784",
-      appId: "1:655013823784:web:0f9ceaa64c253979843c1d"
-    };
-
-    const SHARD_ORDER = ["proj1", "proj2", "proj3", "proj4", "proj5"];
+    const SHARD_ORDER = ["proj1"];
 
     const SHARD_CONFIGS = {
-      proj1: { name: "app_proj_1", label: "အကန့် ၁", config: firebaseConfig_1 },
-      proj2: { name: "app_proj_2", label: "အကန့် ၂", config: firebaseConfig_2 },
-      proj3: { name: "app_proj_3", label: "အကန့် ၃", config: firebaseConfig_3 },
-      proj4: { name: "app_proj_4", label: "အကန့် ၄", config: firebaseConfig_4 },
-      proj5: { name: "app_proj_5", label: "အကန့် ၅", config: firebaseConfig_5 }
+      proj1: { name: "app_proj_1", label: "အကန့် ၁", config: firebaseConfig_1 }
     };
 
     const shardDbs = {};
@@ -1120,8 +1084,8 @@
       return shardDbs[shardKey] || shardDbs.proj1;
     }
 
-    let currentShard = localStorage.getItem(SHARD_KEY) || "proj1";
-    if (!shardDbs[currentShard]) currentShard = "proj1";
+    let currentShard = "proj1";
+    localStorage.setItem(SHARD_KEY, currentShard);
 
     let db = getShardDb(currentShard);
     let messagesRef = db.ref("messages");
@@ -1414,18 +1378,7 @@
     }, 15000);
 
     function switchShardInternal(targetShard, reasonText) {
-      if (!shardDbs[targetShard]) targetShard = "proj1";
-
-      if (activePresenceRole && currentShard !== targetShard) {
-        presenceRef.child(activePresenceRole).onDisconnect().cancel();
-        presenceRef.child(activePresenceRole).set({
-          online: false,
-          lastSeen: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-        }).catch(function() {});
-      }
-
-      const shardChanged = currentShard !== targetShard;
-      currentShard = targetShard;
+      currentShard = "proj1";
       localStorage.setItem(SHARD_KEY, currentShard);
       db = getShardDb(currentShard);
       messagesRef = db.ref("messages");
@@ -1435,70 +1388,18 @@
       presenceRef = db.ref("presence");
       recentMessagesQuery = messagesRef.orderByKey().limitToLast(60);
 
-      const label = SHARD_CONFIGS[currentShard] ? SHARD_CONFIGS[currentShard].label : "အကန့် ၁";
-      document.getElementById("autoRouteStatus").textContent = "🧭 " + label + " (" + reasonText + ")";
+      document.getElementById("autoRouteStatus").textContent = "🧭 အကန့် ၁ (" + (reasonText || "ချိတ်ဆက်ပြီး") + ")";
 
       if (!isListenerStarted) {
         bindCurrentShardListeners();
         isListenerStarted = true;
-      } else if (shardChanged) {
-        detachCurrentShardListeners();
-        bindCurrentShardListeners();
       }
       syncPresenceState();
       flushQueue();
     }
 
     function autoRouteToBestShard() {
-      const checks = SHARD_ORDER.map(function(shardKey) {
-        const sDb = getShardDb(shardKey);
-        return Promise.all([
-          sDb.ref("messages").once("value").catch(function() { return null; }),
-          sDb.ref("presence").once("value").catch(function() { return null; })
-        ]).then(function(results) {
-          const msgSnap = results[0];
-          const presSnap = results[1];
-          let activeCount = 0;
-
-          if (msgSnap && msgSnap.exists()) {
-            msgSnap.forEach(function(child) {
-              const v = child.val();
-              if (v && isMessageExpired(v)) {
-                sDb.ref("messages").child(child.key).remove().catch(function() {});
-              } else {
-                activeCount += 1;
-              }
-            });
-          }
-
-          const pres = presSnap ? (presSnap.val() || {}) : {};
-          const partnerOnline = Boolean(pres[getPartnerUser()] && pres[getPartnerUser()].online === true);
-
-          return {
-            shardKey: shardKey,
-            activeCount: activeCount,
-            partnerOnline: partnerOnline
-          };
-        });
-      });
-
-      Promise.all(checks).then(function(stats) {
-        const partnerRoom = stats.find(function(s) { return s.partnerOnline && s.activeCount < 45; });
-        if (partnerRoom) {
-          switchShardInternal(partnerRoom.shardKey, "တစ်ဖက်သူနှင့် ချိတ်ဆက်ပြီး");
-          return;
-        }
-
-        let emptiest = stats[0];
-        stats.forEach(function(s) {
-          if (s.activeCount < emptiest.activeCount) {
-            emptiest = s;
-          }
-        });
-        switchShardInternal(emptiest.shardKey, "ဒေတာလွတ်ရာ အလိုလိုချိတ်ဆက်ပြီး");
-      }).catch(function() {
-        switchShardInternal(currentShard, "အလိုလို ချိတ်ဆက်ပြီး");
-      });
+      switchShardInternal("proj1", "အခန်း ၁ သီးသန့်ချိတ်ဆက်ပြီး");
     }
 
     function detachCurrentShardListeners() {
@@ -1599,14 +1500,6 @@
 
     function syncPresenceState() {
       const currentUser = getCurrentUser();
-      if (activePresenceRole && activePresenceRole !== currentUser) {
-        presenceRef.child(activePresenceRole).onDisconnect().cancel();
-        presenceRef.child(activePresenceRole).set({
-          online: false,
-          lastSeen: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-        }).catch(function() {});
-      }
-
       if (isUnlocked) {
         activePresenceRole = currentUser;
         presenceRef.child(currentUser).onDisconnect().set({
@@ -1800,7 +1693,7 @@
 
     function enqueueMessage(payload) {
       const q = getQueue();
-      q.push({ shard: currentShard, payload: payload });
+      q.push({ shard: "proj1", payload: payload });
       saveQueue(q);
       document.getElementById("sendFeedback").textContent = "လိုင်းမကောင်းသဖြင့် စာ/ဖိုင်ကို ခဏသိမ်းထားပါသည် (လိုင်းရရင် အလိုလိုပို့မည်)။";
     }
@@ -1811,10 +1704,9 @@
       if (q.length === 0) return;
       const remaining = [];
       q.forEach(function(entry) {
-        const targetShard = entry && entry.shard ? entry.shard : currentShard;
         const data = entry && entry.payload ? entry.payload : entry;
-        getShardDb(targetShard).ref("messages").push(data).catch(function() {
-          remaining.push({ shard: targetShard, payload: data });
+        getShardDb("proj1").ref("messages").push(data).catch(function() {
+          remaining.push({ shard: "proj1", payload: data });
         });
       });
       saveQueue(remaining);
