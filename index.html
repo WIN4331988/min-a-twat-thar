@@ -47,10 +47,13 @@
       width: 100%;
       max-width: 100%;
       min-height: 100vh;
+      height: 100dvh;
       background: var(--bg-card);
       border-radius: 0;
       padding: 14px;
       box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
     }
 
     .header-row {
@@ -60,6 +63,7 @@
       flex-wrap: wrap;
       gap: 8px;
       margin-bottom: 8px;
+      flex-shrink: 0;
     }
 
     .header-left {
@@ -102,6 +106,7 @@
       gap: 6px;
       font-size: 12px;
       margin-bottom: 6px;
+      flex-shrink: 0;
     }
 
     .status-bar {
@@ -120,6 +125,7 @@
       color: #1976d2;
       font-style: italic;
       min-height: 16px;
+      text-align: right;
     }
 
     body.dark-mode .typing-bar {
@@ -137,13 +143,15 @@
       font-weight: bold;
       margin-bottom: 8px;
       cursor: pointer;
+      flex-shrink: 0;
     }
 
     .name-row {
-      margin-bottom: 10px;
+      margin-bottom: 8px;
       display: flex;
       align-items: center;
       gap: 8px;
+      flex-shrink: 0;
     }
 
     .name-row label {
@@ -156,7 +164,7 @@
     .name-row select {
       flex: 1;
       box-sizing: border-box;
-      padding: 8px;
+      padding: 7px 8px;
       border: 1px solid var(--border-color);
       border-radius: 6px;
       background: var(--input-bg);
@@ -165,11 +173,12 @@
     }
 
     .messages {
-      height: 300px;
+      flex: 1;
+      min-height: 180px;
       overflow-y: auto;
       border: 1px solid var(--border-color);
       padding: 10px;
-      margin-bottom: 8px;
+      margin-bottom: 6px;
       border-radius: 6px;
       display: flex;
       flex-direction: column;
@@ -228,6 +237,12 @@
       background: rgba(0, 0, 0, 0.08);
     }
 
+    .msg-audio {
+      margin-top: 4px;
+      max-width: 100%;
+      height: 32px;
+    }
+
     .msg-footer {
       font-size: 10px;
       margin-top: 4px;
@@ -240,23 +255,42 @@
     .send-feedback {
       font-size: 11px;
       color: var(--text-muted);
-      min-height: 16px;
-      margin-bottom: 6px;
+      min-height: 15px;
+      margin-bottom: 5px;
+      flex-shrink: 0;
     }
 
     .input-row {
       display: flex;
       gap: 6px;
+      flex-shrink: 0;
+      padding-bottom: 2px;
     }
 
     .input-row input {
       flex: 1;
-      padding: 8px;
+      padding: 9px 10px;
       border: 1px solid var(--border-color);
       border-radius: 6px;
       background: var(--input-bg);
       color: var(--text-main);
       font-size: 14px;
+      min-width: 0;
+    }
+
+    button.btn-voice {
+      padding: 8px 10px;
+      border: none;
+      background: #2e7d32;
+      color: #ffffff;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    button.btn-voice.recording {
+      background: #c62828;
     }
 
     button.btn-send {
@@ -266,6 +300,7 @@
       color: #ffffff;
       border-radius: 6px;
       cursor: pointer;
+      white-space: nowrap;
     }
 
     /* PIN Lock Overlay */
@@ -386,6 +421,7 @@
 
     <div class="input-row">
       <input type="text" id="msgInput" placeholder="စာရိုက်ပါ...">
+      <button class="btn-voice" id="voiceBtn" onclick="toggleVoiceRecording()">🎤 အသံ</button>
       <button class="btn-send" onclick="sendMsg()">ပို့မယ်</button>
     </div>
   </div>
@@ -396,7 +432,7 @@
     const ROLE_KEY = "min_a_twat_thar_role_v1";
     const THEME_KEY = "min_a_twat_thar_theme_v1";
     const FONT_KEY = "min_a_twat_thar_font_v1";
-    const AUTO_LOCK_MS = 2 * 60 * 1000; // ၂ မိနစ်
+    const AUTO_LOCK_MS = 2 * 60 * 1000;
 
     const firebaseConfig = {
       apiKey: "AIzaSyA7HEDOOiMfvzl_keq_X6fHlNGbiRnTmzk",
@@ -414,7 +450,6 @@
     const typingRef = db.ref("typing");
     const recentMessagesQuery = messagesRef.orderByKey().limitToLast(50);
 
-    // ကြိုတင်သိမ်းထားသော ချိန်ညှိချက်များ ပြန်ယူခြင်း
     const savedRole = localStorage.getItem(ROLE_KEY);
     if (savedRole === "ကျွန်တော်" || savedRole === "သူမ") {
       document.getElementById("userName").value = savedRole;
@@ -438,6 +473,10 @@
     let pinCooldownUntil = 0;
     let autoLockTimer = null;
     let typingTimeout = null;
+    let isSelfTyping = false;
+    let mediaRecorder = null;
+    let audioChunks = [];
+    let isRecording = false;
     const messageStore = {};
 
     function getCurrentUser() {
@@ -563,7 +602,7 @@
         errEl.textContent = "";
         isUnlocked = true;
         document.getElementById("pinScreen").style.display = "none";
-        document.getElementById("mainApp").style.display = "block";
+        document.getElementById("mainApp").style.display = "flex";
         document.getElementById("pinInput").value = "";
 
         if (!isListenerStarted) {
@@ -660,7 +699,27 @@
     });
     window.addEventListener("offline", updateNetStatus);
 
+    function refreshTypingLabel(typingMap) {
+      const map = typingMap || {};
+      const currentUser = getCurrentUser();
+      const otherUser = (currentUser === "ကျွန်တော်") ? "သူမ" : "ကျွန်တော်";
+      const typingEl = document.getElementById("typingStatus");
+      const parts = [];
+
+      if (isSelfTyping) {
+        parts.push("သင် စာရိုက်နေသည်...");
+      }
+      if (map[otherUser] === true) {
+        parts.push(otherUser + " စာရိုက်နေသည်...");
+      }
+      typingEl.textContent = parts.join(" • ");
+    }
+
+    let latestTypingMap = {};
+
     function setTypingState(isTyping) {
+      isSelfTyping = isTyping;
+      refreshTypingLabel(latestTypingMap);
       const sender = getCurrentUser();
       typingRef.child(sender).set(isTyping ? true : false).catch(function() {});
     }
@@ -685,6 +744,7 @@
       const time = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
       const payload = {
         sender: sender,
+        type: "text",
         text: text,
         time: time,
         read: false,
@@ -710,9 +770,83 @@
         });
     }
 
+    function toggleVoiceRecording() {
+      const btn = document.getElementById("voiceBtn");
+      const feedbackEl = document.getElementById("sendFeedback");
+
+      if (!isRecording) {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          alert("ဒီ Browser မှာ အသံသွင်းစနစ် မရနိုင်ပါ။");
+          return;
+        }
+        navigator.mediaDevices.getUserMedia({ audio: true })
+          .then(function(stream) {
+            audioChunks = [];
+            mediaRecorder = new MediaRecorder(stream);
+            mediaRecorder.ondataavailable = function(event) {
+              if (event.data && event.data.size > 0) {
+                audioChunks.push(event.data);
+              }
+            };
+            mediaRecorder.onstop = function() {
+              stream.getTracks().forEach(function(track) { track.stop(); });
+              const blob = new Blob(audioChunks, { type: "audio/webm" });
+              const reader = new FileReader();
+              reader.onloadend = function() {
+                const base64Audio = reader.result;
+                if (!base64Audio) return;
+                if (base64Audio.length > 750000) {
+                  feedbackEl.textContent = "အသံဖိုင် အနည်းငယ်ရှည်နေသဖြင့် အတိုချုံး ၁၀-၁၅ စက္ကန့်ခန့်သာ သွင်းပေးပါ။";
+                  return;
+                }
+                const now = new Date();
+                const time = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                const payload = {
+                  sender: getCurrentUser(),
+                  type: "audio",
+                  audioData: base64Audio,
+                  text: "[အသံမက်ဆေ့ချ်]",
+                  time: time,
+                  read: false,
+                  edited: false
+                };
+                if (!navigator.onLine) {
+                  enqueueMessage(payload);
+                } else {
+                  feedbackEl.textContent = "အသံပို့နေသည်...";
+                  messagesRef.push(payload)
+                    .then(function() {
+                      feedbackEl.textContent = "အသံပို့ပြီးပါပြီ (" + time + ")";
+                    })
+                    .catch(function() {
+                      enqueueMessage(payload);
+                    });
+                }
+              };
+              reader.readAsDataURL(blob);
+            };
+            mediaRecorder.start();
+            isRecording = true;
+            btn.classList.add("recording");
+            btn.textContent = "⏹ ပို့မယ်";
+            feedbackEl.textContent = "အသံသွင်းနေသည်... ပြီးလျှင် '⏹ ပို့မယ်' နှိပ်ပါ။";
+          })
+          .catch(function() {
+            feedbackEl.textContent = "Microphone ခွင့်ပြုချက် မရရှိပါ။";
+          });
+      } else {
+        if (mediaRecorder && mediaRecorder.state !== "inactive") {
+          mediaRecorder.stop();
+        }
+        isRecording = false;
+        btn.classList.remove("recording");
+        btn.textContent = "🎤 အသံ";
+      }
+    }
+
     function editMessage(key) {
       const item = messageStore[key];
-      if (!item) return;
+      if (!item || item.type === "audio") return;
       const updated = prompt("စာသားကို ပြန်ပြင်ပါ:", item.text || "");
       if (updated === null) return;
       const trimmed = updated.trim();
@@ -795,24 +929,26 @@
       const actionsInline = document.createElement("div");
       actionsInline.className = "msg-actions-inline";
 
-      const copyBtn = document.createElement("button");
-      copyBtn.className = "msg-mini-btn";
-      copyBtn.textContent = "Copy";
-      copyBtn.onclick = function(e) {
-        e.stopPropagation();
-        copyMessageText(data.text || "");
-      };
-      actionsInline.appendChild(copyBtn);
-
-      if (isMine) {
-        const editBtn = document.createElement("button");
-        editBtn.className = "msg-mini-btn";
-        editBtn.textContent = "ပြင်မယ်";
-        editBtn.onclick = function(e) {
+      if (data.type !== "audio") {
+        const copyBtn = document.createElement("button");
+        copyBtn.className = "msg-mini-btn";
+        copyBtn.textContent = "Copy";
+        copyBtn.onclick = function(e) {
           e.stopPropagation();
-          editMessage(key);
+          copyMessageText(data.text || "");
         };
-        actionsInline.appendChild(editBtn);
+        actionsInline.appendChild(copyBtn);
+
+        if (isMine) {
+          const editBtn = document.createElement("button");
+          editBtn.className = "msg-mini-btn";
+          editBtn.textContent = "ပြင်မယ်";
+          editBtn.onclick = function(e) {
+            e.stopPropagation();
+            editMessage(key);
+          };
+          actionsInline.appendChild(editBtn);
+        }
       }
 
       const delBtn = document.createElement("button");
@@ -827,9 +963,19 @@
 
       meta.appendChild(metaText);
       meta.appendChild(actionsInline);
+      div.appendChild(meta);
 
-      const body = document.createElement("div");
-      body.textContent = data.text || "";
+      if (data.type === "audio" && data.audioData) {
+        const audioEl = document.createElement("audio");
+        audioEl.className = "msg-audio";
+        audioEl.controls = true;
+        audioEl.src = data.audioData;
+        div.appendChild(audioEl);
+      } else {
+        const body = document.createElement("div");
+        body.textContent = data.text || "";
+        div.appendChild(body);
+      }
 
       const footer = document.createElement("div");
       footer.className = "msg-footer";
@@ -843,8 +989,6 @@
       footer.appendChild(editedSpan);
       footer.appendChild(readSpan);
 
-      div.appendChild(meta);
-      div.appendChild(body);
       div.appendChild(footer);
       return div;
     }
@@ -876,15 +1020,8 @@
       updateNetStatus();
 
       typingRef.on("value", function(snapshot) {
-        const typingMap = snapshot.val() || {};
-        const currentUser = getCurrentUser();
-        const otherUser = (currentUser === "ကျွန်တော်") ? "သူမ" : "ကျွန်တော်";
-        const typingEl = document.getElementById("typingStatus");
-        if (typingMap[otherUser] === true) {
-          typingEl.textContent = otherUser + " စာရိုက်နေသည်...";
-        } else {
-          typingEl.textContent = "";
-        }
+        latestTypingMap = snapshot.val() || {};
+        refreshTypingLabel(latestTypingMap);
       });
 
       recentMessagesQuery.once("value", function() {
