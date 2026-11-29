@@ -495,7 +495,6 @@
       color: var(--text-muted);
     }
 
-    /* စာရိုက်မယ် နှင့် စာပို့မယ် အပေါ်တန်း */
     .compose-row {
       display: flex;
       gap: 6px;
@@ -526,7 +525,6 @@
       font-weight: bold;
     }
 
-    /* စတေကာ၊ ပုံ၊ ဖိုင်၊ အသံ မီနူးတန်း */
     .media-menu-row {
       display: flex;
       align-items: center;
@@ -944,13 +942,11 @@
 
     <div class="sticker-drawer" id="stickerDrawer"></div>
 
-    <!-- အပေါ်တန်း: စာရိုက်မယ် နှင့် စာပို့မယ် -->
     <div class="compose-row">
       <input type="text" id="msgInput" placeholder="စာရိုက်မယ်...">
-      <button class="btn-send" onclick="sendMsg()">စာပို့မယ်</button>
+      <button type="button" class="btn-send" onclick="sendMsg()">စာပို့မယ်</button>
     </div>
 
-    <!-- အောက်တန်း မီနူး: စတေကာ၊ ပုံ၊ ဖိုင်၊ အသံ -->
     <div class="media-menu-row">
       <span class="media-menu-label">မီနူး</span>
       <div class="media-menu-btns">
@@ -1867,6 +1863,7 @@
 
     document.getElementById("msgInput").addEventListener("keydown", function(event) {
       if (event.key === "Enter") {
+        event.preventDefault();
         sendMsg();
       }
     });
@@ -1900,6 +1897,47 @@
       document.getElementById("replyPreviewText").textContent = "";
     }
 
+    function pushMessageReliable(payload, successMsg, failPrefix) {
+      const feedbackEl = document.getElementById("sendFeedback");
+      const tempKey = "local_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7);
+      messageStore[tempKey] = payload;
+      appendOrUpdateMessageElement(tempKey, payload);
+
+      if (!navigator.onLine) {
+        enqueueMessage(payload);
+        return;
+      }
+
+      let settled = false;
+      const fallbackTimer = setTimeout(function() {
+        if (!settled) {
+          feedbackEl.textContent = successMsg + " (ချိတ်ဆက်မှု အခြေအနေ စစ်ဆေးနေသည်)";
+        }
+      }, 4000);
+
+      messagesRef.push(payload)
+        .then(function(ref) {
+          settled = true;
+          clearTimeout(fallbackTimer);
+          delete messageStore[tempKey];
+          const tempEl = document.getElementById("msg-" + tempKey);
+          if (tempEl) tempEl.remove();
+
+          if (ref && ref.key) {
+            messageStore[ref.key] = payload;
+            appendOrUpdateMessageElement(ref.key, payload);
+          }
+          feedbackEl.textContent = successMsg;
+        })
+        .catch(function(err) {
+          settled = true;
+          clearTimeout(fallbackTimer);
+          const errText = err && err.message ? err.message : "Database error";
+          feedbackEl.textContent = failPrefix + ": " + errText;
+          enqueueMessage(payload);
+        });
+    }
+
     function sendSticker(emoji, label) {
       const sender = getCurrentUser();
       const now = new Date();
@@ -1919,29 +1957,15 @@
 
       document.getElementById("stickerDrawer").style.display = "none";
       clearReplyTarget();
-
-      if (!navigator.onLine) {
-        enqueueMessage(payload);
-        return;
-      }
-
-      messagesRef.push(payload)
-        .then(function(ref) {
-          if (ref && ref.key) {
-            messageStore[ref.key] = payload;
-            appendOrUpdateMessageElement(ref.key, payload);
-          }
-          document.getElementById("sendFeedback").textContent = "စတေကာ ပို့ပြီးပါပြီ (" + time + " • ၁ နာရီပြည့်လျှင် အော်တိုဖျက်မည်)";
-        })
-        .catch(function(err) {
-          document.getElementById("sendFeedback").textContent = "ပို့မရပါ: " + (err && err.message ? err.message : "Database error");
-          enqueueMessage(payload);
-        });
+      pushMessageReliable(
+        payload,
+        "စတေကာ ပို့ပြီးပါပြီ (" + time + " • ၁ နာရီပြည့်လျှင် အော်တိုဖျက်မည်)",
+        "စတေကာ ပို့မရပါ"
+      );
     }
 
     function sendMsg() {
       const msgInput = document.getElementById("msgInput");
-      const feedbackEl = document.getElementById("sendFeedback");
       const sender = getCurrentUser();
       const text = msgInput.value.trim();
       if (text === "") return;
@@ -1965,24 +1989,11 @@
       clearReplyTarget();
       setTypingState(false);
 
-      if (!navigator.onLine) {
-        enqueueMessage(payload);
-        return;
-      }
-
-      feedbackEl.textContent = "စာပို့နေသည်...";
-      messagesRef.push(payload)
-        .then(function(ref) {
-          if (ref && ref.key) {
-            messageStore[ref.key] = payload;
-            appendOrUpdateMessageElement(ref.key, payload);
-          }
-          feedbackEl.textContent = "ပို့ပြီးပါပြီ (" + time + " • ၁ နာရီပြည့်လျှင် အော်တိုဖျက်မည်)";
-        })
-        .catch(function(err) {
-          feedbackEl.textContent = "ပို့မရပါ: " + (err && err.message ? err.message : "Database error");
-          enqueueMessage(payload);
-        });
+      pushMessageReliable(
+        payload,
+        "ပို့ပြီးပါပြီ (" + time + " • ၁ နာရီပြည့်လျှင် အော်တိုဖျက်မည်)",
+        "စာပို့မရပါ"
+      );
     }
 
     function compressImageToDataUrl(file, maxWidth, quality, callback) {
@@ -2066,20 +2077,11 @@
           reactions: {}
         };
         clearReplyTarget();
-        if (!navigator.onLine) {
-          enqueueMessage(payload);
-          return;
-        }
-        document.getElementById("sendFeedback").textContent = "ဓာတ်ပုံပို့နေသည်...";
-        messagesRef.push(payload).then(function(ref) {
-          if (ref && ref.key) {
-            messageStore[ref.key] = payload;
-            appendOrUpdateMessageElement(ref.key, payload);
-          }
-          document.getElementById("sendFeedback").textContent = "ဓာတ်ပုံ ပို့ပြီးပါပြီ (" + time + " • ၁ နာရီပြည့်လျှင် အော်တိုဖျက်မည်)";
-        }).catch(function() {
-          enqueueMessage(payload);
-        });
+        pushMessageReliable(
+          payload,
+          "ဓာတ်ပုံ ပို့ပြီးပါပြီ (" + time + " • ၁ နာရီပြည့်လျှင် အော်တိုဖျက်မည်)",
+          "ဓာတ်ပုံ ပို့မရပါ"
+        );
       });
     }
 
@@ -2113,20 +2115,11 @@
           reactions: {}
         };
         clearReplyTarget();
-        if (!navigator.onLine) {
-          enqueueMessage(payload);
-          return;
-        }
-        document.getElementById("sendFeedback").textContent = "ဖိုင်ပို့နေသည်...";
-        messagesRef.push(payload).then(function(ref) {
-          if (ref && ref.key) {
-            messageStore[ref.key] = payload;
-            appendOrUpdateMessageElement(ref.key, payload);
-          }
-          document.getElementById("sendFeedback").textContent = "ဖိုင် ပို့ပြီးပါပြီ (" + time + " • ၁ နာရီပြည့်လျှင် အော်တိုဖျက်မည်)";
-        }).catch(function() {
-          enqueueMessage(payload);
-        });
+        pushMessageReliable(
+          payload,
+          "ဖိုင် ပို့ပြီးပါပြီ (" + time + " • ၁ နာရီပြည့်လျှင် အော်တိုဖျက်မည်)",
+          "ဖိုင် ပို့မရပါ"
+        );
       };
       reader.readAsDataURL(file);
     }
@@ -2167,19 +2160,11 @@
                 reactions: {}
               };
               clearReplyTarget();
-              if (!navigator.onLine) {
-                enqueueMessage(payload);
-                return;
-              }
-              messagesRef.push(payload).then(function(ref) {
-                if (ref && ref.key) {
-                  messageStore[ref.key] = payload;
-                  appendOrUpdateMessageElement(ref.key, payload);
-                }
-                document.getElementById("sendFeedback").textContent = "အသံမက်ဆေ့ချ် ပို့ပြီးပါပြီ (၁ နာရီပြည့်လျှင် အော်တိုဖျက်မည်)။";
-              }).catch(function() {
-                enqueueMessage(payload);
-              });
+              pushMessageReliable(
+                payload,
+                "အသံမက်ဆေ့ချ် ပို့ပြီးပါပြီ (၁ နာရီပြည့်လျှင် အော်တိုဖျက်မည်)။",
+                "အသံမက်ဆေ့ချ် ပို့မရပါ"
+              );
             };
             reader.readAsDataURL(blob);
           };
