@@ -925,7 +925,8 @@
     const FONT_KEY = "min_a_twat_thar_font_v1";
     const GUIDE_SEEN_KEY = "min_a_twat_thar_guide_seen_v2";
     const AUTO_LOCK_MS = 2 * 60 * 1000;
-    const AUTO_DELETE_MS = 60 * 60 * 1000;
+    const AUTO_DELETE_MS = 60 * 60 * 1000; // ၁ နာရီ (60 minutes)
+    const MAX_AGE_SANITY_MS = 7 * 24 * 60 * 60 * 1000;
     const MAX_FILE_BYTES = 650 * 1024;
     const QUICK_REACTIONS = ["❤️", "👍", "😂", "🙏"];
 
@@ -1345,16 +1346,21 @@
       }, { passive: true });
     });
 
+    // ပို့ချိန် (createdAt) မှ ၁ နာရီ (60 minutes) ပြည့်မှသာ ဖျက်မည် (စက်ချိန်လွဲမှုကြောင့် မှားဖျက်ခြင်းကို ကာကွယ်ထားသည်)
     function isMessageExpired(val) {
       if (!val || !val.createdAt) return false;
-      return (Date.now() - Number(val.createdAt)) >= AUTO_DELETE_MS;
+      const created = Number(val.createdAt);
+      if (isNaN(created) || created <= 0) return false;
+      const now = Date.now();
+      if (created > now + 5000) return false;
+      const age = now - created;
+      return age >= AUTO_DELETE_MS && age <= MAX_AGE_SANITY_MS;
     }
 
     function purgeExpiredMessages() {
-      const now = Date.now();
       Object.keys(messageStore).forEach(function(key) {
         const item = messageStore[key];
-        if (item && item.createdAt && (now - Number(item.createdAt)) >= AUTO_DELETE_MS) {
+        if (item && isMessageExpired(item)) {
           messagesRef.child(key).remove().catch(function() {});
         }
       });
@@ -1405,13 +1411,12 @@
         ]).then(function(results) {
           const msgSnap = results[0];
           const presSnap = results[1];
-          const now = Date.now();
           let activeCount = 0;
 
           if (msgSnap && msgSnap.exists()) {
             msgSnap.forEach(function(child) {
               const v = child.val();
-              if (v && v.createdAt && (now - Number(v.createdAt)) >= AUTO_DELETE_MS) {
+              if (v && isMessageExpired(v)) {
                 sDb.ref("messages").child(child.key).remove().catch(function() {});
               } else {
                 activeCount += 1;
