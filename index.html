@@ -251,7 +251,7 @@
       overflow-y: auto;
       border: 1px solid var(--border-color);
       padding: 10px;
-      margin-bottom: 5px;
+      margin-bottom: 6px;
       border-radius: 6px;
       display: flex;
       flex-direction: column;
@@ -495,44 +495,77 @@
       color: var(--text-muted);
     }
 
-    .send-feedback {
-      font-size: 11px;
-      color: var(--text-muted);
-      min-height: 15px;
-      margin-bottom: 4px;
-      flex-shrink: 0;
-    }
-
-    .input-row {
+    /* စာရိုက်မယ် နှင့် စာပို့မယ် အပေါ်တန်း */
+    .compose-row {
       display: flex;
-      gap: 4px;
+      gap: 6px;
       flex-shrink: 0;
-      padding-bottom: 2px;
+      margin-bottom: 5px;
     }
 
-    .input-row input {
+    .compose-row input {
       flex: 1;
-      padding: 8px 9px;
+      padding: 9px 11px;
       border: 1px solid var(--border-color);
-      border-radius: 6px;
+      border-radius: 8px;
       background: var(--input-bg);
       color: var(--text-main);
-      font-size: 14px;
+      font-size: 14.5px;
       min-width: 0;
+    }
+
+    button.btn-send {
+      padding: 9px 14px;
+      border: none;
+      background: #1976d2;
+      color: #ffffff;
+      border-radius: 8px;
+      cursor: pointer;
+      white-space: nowrap;
+      font-size: 13px;
+      font-weight: bold;
+    }
+
+    /* စတေကာ၊ ပုံ၊ ဖိုင်၊ အသံ မီနူးတန်း */
+    .media-menu-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 5px 6px;
+      background: var(--input-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      flex-shrink: 0;
+      margin-bottom: 3px;
+    }
+
+    .media-menu-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: bold;
+      white-space: nowrap;
+    }
+
+    .media-menu-btns {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
     }
 
     button.btn-sticker,
     button.btn-photo,
     button.btn-file,
-    button.btn-voice,
-    button.btn-send {
-      padding: 7px 7px;
+    button.btn-voice {
+      padding: 6px 9px;
       border: none;
       color: #ffffff;
       border-radius: 6px;
       cursor: pointer;
       white-space: nowrap;
-      font-size: 12px;
+      font-size: 11.5px;
+      font-weight: bold;
     }
 
     button.btn-sticker { background: #d81b60; }
@@ -540,7 +573,14 @@
     button.btn-file { background: #00695c; }
     button.btn-voice { background: #2e7d32; }
     button.btn-voice.recording { background: #c62828; }
-    button.btn-send { background: #1976d2; padding: 7px 11px; }
+
+    .send-feedback {
+      font-size: 11px;
+      color: var(--text-muted);
+      min-height: 15px;
+      margin-bottom: 2px;
+      flex-shrink: 0;
+    }
 
     #pinScreen {
       position: fixed;
@@ -904,16 +944,24 @@
 
     <div class="sticker-drawer" id="stickerDrawer"></div>
 
-    <div class="send-feedback" id="sendFeedback"></div>
-
-    <div class="input-row">
-      <input type="text" id="msgInput" placeholder="စာရိုက်ပါ...">
-      <button class="btn-sticker" onclick="toggleStickerDrawer()">😊 စတေကာ</button>
-      <button class="btn-photo" onclick="triggerPhotoPicker()">🖼 ပုံ</button>
-      <button class="btn-file" onclick="triggerDocFilePicker()">📎 ဖိုင်</button>
-      <button class="btn-voice" id="voiceBtn" onclick="toggleVoiceRecording()">🎤 အသံ</button>
-      <button class="btn-send" onclick="sendMsg()">ပို့မယ်</button>
+    <!-- အပေါ်တန်း: စာရိုက်မယ် နှင့် စာပို့မယ် -->
+    <div class="compose-row">
+      <input type="text" id="msgInput" placeholder="စာရိုက်မယ်...">
+      <button class="btn-send" onclick="sendMsg()">စာပို့မယ်</button>
     </div>
+
+    <!-- အောက်တန်း မီနူး: စတေကာ၊ ပုံ၊ ဖိုင်၊ အသံ -->
+    <div class="media-menu-row">
+      <span class="media-menu-label">မီနူး</span>
+      <div class="media-menu-btns">
+        <button type="button" class="btn-sticker" onclick="toggleStickerDrawer()">😊 စတေကာ</button>
+        <button type="button" class="btn-photo" onclick="triggerPhotoPicker()">🖼 ပုံ</button>
+        <button type="button" class="btn-file" onclick="triggerDocFilePicker()">📎 ဖိုင်</button>
+        <button type="button" class="btn-voice" id="voiceBtn" onclick="toggleVoiceRecording()">🎤 အသံ</button>
+      </div>
+    </div>
+
+    <div class="send-feedback" id="sendFeedback"></div>
   </div>
 
   <script>
@@ -925,7 +973,7 @@
     const FONT_KEY = "min_a_twat_thar_font_v1";
     const GUIDE_SEEN_KEY = "min_a_twat_thar_guide_seen_v2";
     const AUTO_LOCK_MS = 2 * 60 * 1000;
-    const AUTO_DELETE_MS = 60 * 60 * 1000; // ၁ နာရီ (60 minutes)
+    const AUTO_DELETE_MS = 60 * 60 * 1000;
     const MAX_AGE_SANITY_MS = 7 * 24 * 60 * 60 * 1000;
     const MAX_FILE_BYTES = 650 * 1024;
     const QUICK_REACTIONS = ["❤️", "👍", "😂", "🙏"];
@@ -1346,7 +1394,6 @@
       }, { passive: true });
     });
 
-    // ပို့ချိန် (createdAt) မှ ၁ နာရီ (60 minutes) ပြည့်မှသာ ဖျက်မည် (စက်ချိန်လွဲမှုကြောင့် မှားဖျက်ခြင်းကို ကာကွယ်ထားသည်)
     function isMessageExpired(val) {
       if (!val || !val.createdAt) return false;
       const created = Number(val.createdAt);
@@ -1381,6 +1428,7 @@
         }).catch(function() {});
       }
 
+      const shardChanged = currentShard !== targetShard;
       currentShard = targetShard;
       localStorage.setItem(SHARD_KEY, currentShard);
       db = getShardDb(currentShard);
@@ -1394,7 +1442,10 @@
       const label = SHARD_CONFIGS[currentShard] ? SHARD_CONFIGS[currentShard].label : "အကန့် ၁";
       document.getElementById("autoRouteStatus").textContent = "🧭 " + label + " (" + reasonText + ")";
 
-      if (isListenerStarted) {
+      if (!isListenerStarted) {
+        bindCurrentShardListeners();
+        isListenerStarted = true;
+      } else if (shardChanged) {
         detachCurrentShardListeners();
         bindCurrentShardListeners();
       }
@@ -1875,10 +1926,15 @@
       }
 
       messagesRef.push(payload)
-        .then(function() {
+        .then(function(ref) {
+          if (ref && ref.key) {
+            messageStore[ref.key] = payload;
+            appendOrUpdateMessageElement(ref.key, payload);
+          }
           document.getElementById("sendFeedback").textContent = "စတေကာ ပို့ပြီးပါပြီ (" + time + " • ၁ နာရီပြည့်လျှင် အော်တိုဖျက်မည်)";
         })
-        .catch(function() {
+        .catch(function(err) {
+          document.getElementById("sendFeedback").textContent = "ပို့မရပါ: " + (err && err.message ? err.message : "Database error");
           enqueueMessage(payload);
         });
     }
@@ -1916,10 +1972,15 @@
 
       feedbackEl.textContent = "စာပို့နေသည်...";
       messagesRef.push(payload)
-        .then(function() {
+        .then(function(ref) {
+          if (ref && ref.key) {
+            messageStore[ref.key] = payload;
+            appendOrUpdateMessageElement(ref.key, payload);
+          }
           feedbackEl.textContent = "ပို့ပြီးပါပြီ (" + time + " • ၁ နာရီပြည့်လျှင် အော်တိုဖျက်မည်)";
         })
-        .catch(function() {
+        .catch(function(err) {
+          feedbackEl.textContent = "ပို့မရပါ: " + (err && err.message ? err.message : "Database error");
           enqueueMessage(payload);
         });
     }
@@ -2010,7 +2071,11 @@
           return;
         }
         document.getElementById("sendFeedback").textContent = "ဓာတ်ပုံပို့နေသည်...";
-        messagesRef.push(payload).then(function() {
+        messagesRef.push(payload).then(function(ref) {
+          if (ref && ref.key) {
+            messageStore[ref.key] = payload;
+            appendOrUpdateMessageElement(ref.key, payload);
+          }
           document.getElementById("sendFeedback").textContent = "ဓာတ်ပုံ ပို့ပြီးပါပြီ (" + time + " • ၁ နာရီပြည့်လျှင် အော်တိုဖျက်မည်)";
         }).catch(function() {
           enqueueMessage(payload);
@@ -2053,7 +2118,11 @@
           return;
         }
         document.getElementById("sendFeedback").textContent = "ဖိုင်ပို့နေသည်...";
-        messagesRef.push(payload).then(function() {
+        messagesRef.push(payload).then(function(ref) {
+          if (ref && ref.key) {
+            messageStore[ref.key] = payload;
+            appendOrUpdateMessageElement(ref.key, payload);
+          }
           document.getElementById("sendFeedback").textContent = "ဖိုင် ပို့ပြီးပါပြီ (" + time + " • ၁ နာရီပြည့်လျှင် အော်တိုဖျက်မည်)";
         }).catch(function() {
           enqueueMessage(payload);
@@ -2102,7 +2171,11 @@
                 enqueueMessage(payload);
                 return;
               }
-              messagesRef.push(payload).then(function() {
+              messagesRef.push(payload).then(function(ref) {
+                if (ref && ref.key) {
+                  messageStore[ref.key] = payload;
+                  appendOrUpdateMessageElement(ref.key, payload);
+                }
                 document.getElementById("sendFeedback").textContent = "အသံမက်ဆေ့ချ် ပို့ပြီးပါပြီ (၁ နာရီပြည့်လျှင် အော်တိုဖျက်မည်)။";
               }).catch(function() {
                 enqueueMessage(payload);
