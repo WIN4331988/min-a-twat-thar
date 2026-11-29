@@ -382,4 +382,1352 @@
       background: rgba(0, 0, 0, 0.14);
       color: inherit;
       border-radius: 12px;
-      padding: 1px
+      padding: 1px 6px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+
+    .msg-other .react-pill {
+      border-color: rgba(0, 0, 0, 0.14);
+      background: rgba(0, 0, 0, 0.05);
+    }
+
+    .msg-footer {
+      font-size: 10px;
+      margin-top: 4px;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      opacity: 0.88;
+    }
+
+    .reply-preview-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--input-bg);
+      border-left: 3px solid #1976d2;
+      padding: 5px 9px;
+      border-radius: 6px;
+      font-size: 12px;
+      margin-bottom: 5px;
+      flex-shrink: 0;
+    }
+
+    .send-feedback {
+      font-size: 11px;
+      color: var(--text-muted);
+      min-height: 15px;
+      margin-bottom: 4px;
+      flex-shrink: 0;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 5px;
+      flex-shrink: 0;
+      padding-bottom: 2px;
+    }
+
+    .input-row input {
+      flex: 1;
+      padding: 9px 10px;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      background: var(--input-bg);
+      color: var(--text-main);
+      font-size: 14px;
+      min-width: 0;
+    }
+
+    button.btn-photo,
+    button.btn-file,
+    button.btn-voice,
+    button.btn-send {
+      padding: 8px 8px;
+      border: none;
+      color: #ffffff;
+      border-radius: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+      font-size: 12px;
+    }
+
+    button.btn-photo { background: #6a1b9a; }
+    button.btn-file { background: #00695c; }
+    button.btn-voice { background: #2e7d32; }
+    button.btn-voice.recording { background: #c62828; }
+    button.btn-send { background: #1976d2; padding: 8px 12px; }
+
+    /* PIN Lock Overlay */
+    #pinScreen {
+      position: fixed;
+      inset: 0;
+      background: #1a1a1a;
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 9999;
+      text-align: center;
+    }
+
+    #pinScreen h3 { margin: 0 0 8px 0; }
+    #pinScreen p { margin: 0 0 14px 0; font-size: 13px; color: #cccccc; }
+
+    #lockNewMsgBadge {
+      display: none;
+      background: #c81e47;
+      color: #ffffff;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: bold;
+      margin-bottom: 12px;
+    }
+
+    #pinInput {
+      width: 160px;
+      padding: 10px;
+      font-size: 18px;
+      text-align: center;
+      letter-spacing: 6px;
+      border-radius: 6px;
+      border: none;
+      margin-bottom: 10px;
+    }
+
+    #pinBtn {
+      padding: 8px 20px;
+      background: #c81e47;
+      color: #ffffff;
+      border: none;
+      border-radius: 6px;
+      font-size: 15px;
+      cursor: pointer;
+    }
+
+    #pinError {
+      color: #ff8a80;
+      font-size: 13px;
+      margin-top: 8px;
+      min-height: 18px;
+    }
+
+    /* Quick Hide Screen */
+    #quickHideScreen {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: #f8f9fa;
+      color: #212529;
+      z-index: 10000;
+      padding: 24px;
+      box-sizing: border-box;
+      flex-direction: column;
+    }
+
+    #quickHideScreen textarea {
+      flex: 1;
+      width: 100%;
+      margin-top: 12px;
+      padding: 12px;
+      border: 1px solid #ced4da;
+      border-radius: 8px;
+      font-size: 14px;
+      box-sizing: border-box;
+      resize: none;
+    }
+  </style>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+</head>
+<body>
+  <div id="pinScreen">
+    <h3>မင်းအတွက်သာ</h3>
+    <div id="lockNewMsgBadge"></div>
+    <p>PIN နံပါတ် ရိုက်ထည့်ပါ</p>
+    <input type="password" id="pinInput" maxlength="6" inputmode="numeric" placeholder="••••••">
+    <button id="pinBtn" onclick="unlockApp()">ဖွင့်မယ်</button>
+    <div id="pinError"></div>
+  </div>
+
+  <div id="quickHideScreen">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <strong>ကိုယ်ပိုင်မှတ်စု (Notes)</strong>
+      <button onclick="restoreFromQuickHide()" style="padding:6px 12px;border:none;border-radius:6px;background:#37474f;color:#fff;cursor:pointer;">ပြန်ဖွင့်မယ်</button>
+    </div>
+    <textarea placeholder="မှတ်စုများ ရေးမှတ်ရန်...">နေ့စဉ်လုပ်ဆောင်ရန် မှတ်စုများ...</textarea>
+  </div>
+
+  <input type="file" id="bgFileInput" accept="image/*" style="display:none;" onchange="handleBgFileSelected(event)">
+  <input type="file" id="photoFileInput" accept="image/*" style="display:none;" onchange="handlePhotoFileSelected(event)">
+  <input type="file" id="docFileInput" accept=".doc,.docx,.txt,.pdf,.xls,.xlsx,.csv,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/pdf,text/plain" style="display:none;" onchange="handleDocFileSelected(event)">
+
+  <div class="chat-box" id="mainApp" style="display:none;">
+    <div class="header-row">
+      <div class="header-left">
+        <img src="7124.jpg" alt="Logo" style="width:28px;height:28px;border-radius:50%;object-fit:cover;object-position:center 35%;">
+        <h3>မင်းအတွက်သာ (သီးသန့်)</h3>
+      </div>
+      <div class="header-actions">
+        <button class="btn-small btn-bg" onclick="triggerBgPicker()">နောက်ခံပုံ</button>
+        <button class="btn-small btn-font" onclick="changeFontSize(-2)">A-</button>
+        <button class="btn-small btn-font" onclick="resetFontSize()">A</button>
+        <button class="btn-small btn-font" onclick="changeFontSize(2)">A+</button>
+        <button class="btn-small btn-theme" onclick="toggleDarkMode()">Dark</button>
+        <button class="btn-small btn-del-read" onclick="deleteReadMessages()">ဖတ်ပြီးစာဖျက်</button>
+        <button class="btn-small btn-clear" onclick="clearAllMessages()">စာရှင်းမယ်</button>
+        <button class="btn-small btn-hide" onclick="activateQuickHide()">ဖျောက်</button>
+        <button class="btn-small btn-lock" onclick="lockApp()">Lock</button>
+      </div>
+    </div>
+
+    <div class="status-row">
+      <div class="partner-status partner-offline" id="partnerStatus">တစ်ဖက်အခြေအနေ စောင့်ကြည့်နေသည်...</div>
+      <div class="typing-bar" id="typingStatus"></div>
+    </div>
+
+    <div class="pinned-bar" id="pinnedBar">
+      <div class="pinned-text" id="pinnedText" onclick="scrollToPinnedMessage()"></div>
+      <button class="unpin-btn" onclick="unpinMessage()" title="ဖြုတ်မည်">×</button>
+    </div>
+
+    <div class="new-msg-alert" id="newMsgBanner" onclick="dismissNewAlert()">
+      စာအသစ် ရောက်နေပါသည် (နှိပ်၍ ကြည့်ပါ)
+    </div>
+
+    <div class="control-row">
+      <label for="userName">အသုံးပြုသူ :</label>
+      <select id="userName" onchange="onUserChange()">
+        <option value="ကျွန်တော်">ကျွန်တော်</option>
+        <option value="သူမ">သူမ</option>
+      </select>
+
+      <label for="shardSelect">Shard:</label>
+      <select id="shardSelect" onchange="onShardChange()">
+        <option value="proj1">Project 1 (Main)</option>
+        <option value="proj2">Project 2</option>
+        <option value="proj3">Project 3</option>
+        <option value="proj4">Project 4</option>
+        <option value="proj5">Project 5</option>
+      </select>
+
+      <input type="text" class="search-box" id="searchInput" placeholder="🔍 စာများ ရှာရန်..." oninput="reRenderAllMessages()">
+    </div>
+
+    <div class="messages" id="messages" onclick="dismissNewAlert()"></div>
+
+    <div class="reply-preview-bar" id="replyPreviewBar">
+      <span id="replyPreviewText"></span>
+      <button onclick="clearReplyTarget()" style="background:none;border:none;color:inherit;font-weight:bold;cursor:pointer;">×</button>
+    </div>
+
+    <div class="send-feedback" id="sendFeedback"></div>
+
+    <div class="input-row">
+      <input type="text" id="msgInput" placeholder="စာရိုက်ပါ...">
+      <button class="btn-photo" onclick="triggerPhotoPicker()">🖼 ပုံ</button>
+      <button class="btn-file" onclick="triggerDocFilePicker()">📎 ဖိုင်</button>
+      <button class="btn-voice" id="voiceBtn" onclick="toggleVoiceRecording()">🎤 အသံ</button>
+      <button class="btn-send" onclick="sendMsg()">ပို့မယ်</button>
+    </div>
+  </div>
+
+  <script>
+    const APP_PIN = "433972";
+    const QUEUE_KEY = "min_a_twat_thar_queue_v2";
+    const ROLE_KEY = "min_a_twat_thar_role_v1";
+    const SHARD_KEY = "min_a_twat_thar_shard_v1";
+    const THEME_KEY = "min_a_twat_thar_theme_v1";
+    const FONT_KEY = "min_a_twat_thar_font_v1";
+    const AUTO_LOCK_MS = 2 * 60 * 1000;
+    const MAX_FILE_BYTES = 650 * 1024;
+    const QUICK_REACTIONS = ["❤️", "👍", "😂", "🙏"];
+
+    // Project 1 (ရှိပြီးသား Config)
+    const firebaseConfig_1 = {
+      apiKey: "AIzaSyA7HEDOOiMfvzl_keq_X6fHlNGbiRnTmzk",
+      authDomain: "my-chat-app-3225a.firebaseapp.com",
+      databaseURL: "https://my-chat-app-3225a-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "my-chat-app-3225a",
+      storageBucket: "my-chat-app-3225a.firebasestorage.app",
+      messagingSenderId: "937850763046",
+      appId: "1:937850763046:web:b9444a77af445fa59533e7"
+    };
+
+    // Project 2 - မှတ်စုထဲမှ Config တန်ဖိုးများ ဖြည့်ထည့်ရန်
+    const firebaseConfig_2 = {
+      apiKey: "...",
+      authDomain: "...",
+      databaseURL: "https://min-atwet-thar-2-default-rtdb.firebaseio.com",
+      projectId: "min-atwet-thar-2",
+      storageBucket: "...",
+      messagingSenderId: "...",
+      appId: "..."
+    };
+
+    // Project 3 - မှတ်စုထဲမှ Config တန်ဖိုးများ ဖြည့်ထည့်ရန်
+    const firebaseConfig_3 = {
+      apiKey: "...",
+      authDomain: "...",
+      databaseURL: "https://min-atwet-thar-3-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "min-atwet-thar-3",
+      storageBucket: "...",
+      messagingSenderId: "...",
+      appId: "..."
+    };
+
+    // Project 4 - မှတ်စုထဲမှ Config တန်ဖိုးများ ဖြည့်ထည့်ရန်
+    const firebaseConfig_4 = {
+      apiKey: "...",
+      authDomain: "...",
+      databaseURL: "https://min-atwet-thar-4-default-rtdb.firebaseio.com",
+      projectId: "min-atwet-thar-4",
+      storageBucket: "...",
+      messagingSenderId: "...",
+      appId: "..."
+    };
+
+    // Project 5 - မှတ်စုထဲမှ Config တန်ဖိုးများ ဖြည့်ထည့်ရန်
+    const firebaseConfig_5 = {
+      apiKey: "...",
+      authDomain: "...",
+      databaseURL: "https://min-atwet-thar-5-default-rtdb.europe-west1.firebasedatabase.app",
+      projectId: "min-atwet-thar-5",
+      storageBucket: "...",
+      messagingSenderId: "...",
+      appId: "..."
+    };
+
+    const SHARD_CONFIGS = {
+      proj1: { name: "app_main", config: firebaseConfig_1 },
+      proj2: { name: "app_shard_2", config: firebaseConfig_2 },
+      proj3: { name: "app_shard_3", config: firebaseConfig_3 },
+      proj4: { name: "app_shard_4", config: firebaseConfig_4 },
+      proj5: { name: "app_shard_5", config: firebaseConfig_5 }
+    };
+
+    const shardDbs = {};
+    function getShardDb(shardKey) {
+      const key = SHARD_CONFIGS[shardKey] ? shardKey : "proj1";
+      if (shardDbs[key]) return shardDbs[key];
+      const info = SHARD_CONFIGS[key];
+      let appInstance = null;
+      try {
+        appInstance = firebase.app(info.name);
+      } catch (e) {
+        if (info.config && info.config.apiKey && info.config.apiKey !== "...") {
+          appInstance = firebase.initializeApp(info.config, info.name);
+        } else {
+          appInstance = firebase.app("app_main");
+        }
+      }
+      shardDbs[key] = appInstance.database();
+      return shardDbs[key];
+    }
+
+    // Main app instance initialization
+    firebase.initializeApp(firebaseConfig_1, "app_main");
+    shardDbs.proj1 = firebase.app("app_main").database();
+
+    let currentShard = localStorage.getItem(SHARD_KEY) || "proj1";
+    if (!SHARD_CONFIGS[currentShard]) currentShard = "proj1";
+    document.getElementById("shardSelect").value = currentShard;
+
+    let db = getShardDb(currentShard);
+    let messagesRef = db.ref("messages");
+    let typingRef = db.ref("typing");
+    let backgroundRef = db.ref("background");
+    let pinnedRef = db.ref("pinned");
+    let presenceRef = db.ref("presence");
+    let recentMessagesQuery = messagesRef.orderByKey().limitToLast(60);
+
+    const savedRole = localStorage.getItem(ROLE_KEY);
+    if (savedRole === "ကျွန်တော်" || savedRole === "သူမ") {
+      document.getElementById("userName").value = savedRole;
+    }
+
+    if (localStorage.getItem(THEME_KEY) === "dark") {
+      document.body.classList.add("dark-mode");
+    }
+
+    let currentFontSize = parseInt(localStorage.getItem(FONT_KEY) || "15", 10);
+    if (isNaN(currentFontSize) || currentFontSize < 12 || currentFontSize > 24) {
+      currentFontSize = 15;
+    }
+    applyFontSize();
+
+    let isUnlocked = false;
+    let isListenerStarted = false;
+    let initialLoadDone = false;
+    let unreadIncomingCount = 0;
+    let failedPinAttempts = 0;
+    let pinCooldownUntil = 0;
+    let autoLockTimer = null;
+    let typingTimeout = null;
+    let isSelfTyping = false;
+    let mediaRecorder = null;
+    let audioChunks = [];
+    let isRecording = false;
+    let replyTarget = null;
+    let latestTypingMap = {};
+    let latestPresenceMap = {};
+    let latestPinnedData = null;
+    let activePresenceRole = null;
+    let messageStore = {};
+
+    function getCurrentUser() {
+      return document.getElementById("userName").value || "ကျွန်တော်";
+    }
+
+    function getPartnerUser() {
+      return getCurrentUser() === "ကျွန်တော်" ? "သူမ" : "ကျွန်တော်";
+    }
+
+    function applyFontSize() {
+      document.documentElement.style.setProperty("--chat-font-size", currentFontSize + "px");
+      localStorage.setItem(FONT_KEY, String(currentFontSize));
+    }
+
+    function changeFontSize(delta) {
+      currentFontSize = Math.min(24, Math.max(12, currentFontSize + delta));
+      applyFontSize();
+      resetAutoLockTimer();
+    }
+
+    function resetFontSize() {
+      currentFontSize = 15;
+      applyFontSize();
+      resetAutoLockTimer();
+    }
+
+    function toggleDarkMode() {
+      document.body.classList.toggle("dark-mode");
+      localStorage.setItem(THEME_KEY, document.body.classList.contains("dark-mode") ? "dark" : "light");
+      resetAutoLockTimer();
+    }
+
+    function activateQuickHide() {
+      setTypingState(false);
+      document.getElementById("quickHideScreen").style.display = "flex";
+    }
+
+    function restoreFromQuickHide() {
+      document.getElementById("quickHideScreen").style.display = "none";
+      resetAutoLockTimer();
+    }
+
+    function resetAutoLockTimer() {
+      if (autoLockTimer) clearTimeout(autoLockTimer);
+      if (isUnlocked) {
+        autoLockTimer = setTimeout(function() {
+          lockApp();
+        }, AUTO_LOCK_MS);
+      }
+    }
+
+    ["click", "keydown", "touchstart", "scroll"].forEach(function(evtName) {
+      document.addEventListener(evtName, function() {
+        if (isUnlocked) resetAutoLockTimer();
+      }, { passive: true });
+    });
+
+    function detachCurrentShardListeners() {
+      if (!isListenerStarted) return;
+      recentMessagesQuery.off();
+      typingRef.off();
+      backgroundRef.off();
+      pinnedRef.off();
+      presenceRef.off();
+    }
+
+    function bindCurrentShardListeners() {
+      initialLoadDone = false;
+      unreadIncomingCount = 0;
+      updateNewMessageAlert(false);
+      Object.keys(messageStore).forEach(function(k) { delete messageStore[k]; });
+      document.getElementById("messages").innerHTML = "";
+      latestTypingMap = {};
+      latestPresenceMap = {};
+      latestPinnedData = null;
+      refreshTypingLabel({});
+      refreshPartnerStatus();
+      renderPinnedBar(null);
+      applyBackgroundData(null);
+
+      recentMessagesQuery.on("child_added", function(snap) {
+        const key = snap.key;
+        const val = snap.val();
+        if (!key || !val) return;
+        messageStore[key] = val;
+        appendOrUpdateMessageElement(key, val);
+
+        if (initialLoadDone && val.sender !== getCurrentUser()) {
+          playNotificationSound();
+          showSystemNotification(val.sender || "တစ်ဖက်သူ", formatPreviewLabel(val));
+          if (!isUnlocked || document.hidden) {
+            unreadIncomingCount += 1;
+            updateNewMessageAlert(true);
+          } else {
+            messagesRef.child(key).update({ read: true }).catch(function() {});
+          }
+        }
+      });
+
+      recentMessagesQuery.on("child_changed", function(snap) {
+        const key = snap.key;
+        const val = snap.val();
+        if (!key || !val) return;
+        messageStore[key] = val;
+        appendOrUpdateMessageElement(key, val);
+      });
+
+      recentMessagesQuery.on("child_removed", function(snap) {
+        const key = snap.key;
+        if (!key) return;
+        delete messageStore[key];
+        const el = document.getElementById("msg-" + key);
+        if (el) el.remove();
+      });
+
+      recentMessagesQuery.once("value", function() {
+        initialLoadDone = true;
+        const msgList = document.getElementById("messages");
+        msgList.scrollTop = msgList.scrollHeight;
+        markIncomingAsRead();
+      });
+
+      typingRef.on("value", function(snap) {
+        latestTypingMap = snap.val() || {};
+        refreshTypingLabel(latestTypingMap);
+      });
+
+      presenceRef.on("value", function(snap) {
+        latestPresenceMap = snap.val() || {};
+        refreshPartnerStatus();
+      });
+
+      backgroundRef.on("value", function(snap) {
+        applyBackgroundData(snap.val());
+      });
+
+      pinnedRef.on("value", function(snap) {
+        latestPinnedData = snap.val() || null;
+        renderPinnedBar(latestPinnedData);
+      });
+    }
+
+    function onShardChange() {
+      const selected = document.getElementById("shardSelect").value;
+      if (selected !== "proj1") {
+        const cfg = SHARD_CONFIGS[selected] && SHARD_CONFIGS[selected].config;
+        if (!cfg || !cfg.apiKey || cfg.apiKey === "...") {
+          document.getElementById("sendFeedback").textContent = "ဤ Project အတွက် Config တန်ဖိုးများ ဖြည့်ရန် လိုအပ်နေပါသည်။ Project 1 တွင် ဆက်လက်အသုံးပြုနေပါသည်။";
+          document.getElementById("shardSelect").value = currentShard;
+          return;
+        }
+      }
+
+      if (activePresenceRole) {
+        presenceRef.child(activePresenceRole).onDisconnect().cancel();
+        presenceRef.child(activePresenceRole).set({
+          online: false,
+          lastSeen: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+        }).catch(function() {});
+      }
+
+      currentShard = selected;
+      localStorage.setItem(SHARD_KEY, currentShard);
+      db = getShardDb(currentShard);
+      messagesRef = db.ref("messages");
+      typingRef = db.ref("typing");
+      backgroundRef = db.ref("background");
+      pinnedRef = db.ref("pinned");
+      presenceRef = db.ref("presence");
+      recentMessagesQuery = messagesRef.orderByKey().limitToLast(60);
+
+      if (isListenerStarted) {
+        detachCurrentShardListeners();
+        bindCurrentShardListeners();
+      }
+      syncPresenceState();
+      flushQueue();
+      document.getElementById("sendFeedback").textContent = "Database Shard ပြောင်းလဲပြီးပါပြီ (" + SHARD_CONFIGS[currentShard].config.projectId + ")။";
+      resetAutoLockTimer();
+    }
+
+    function syncPresenceState() {
+      const currentUser = getCurrentUser();
+      if (activePresenceRole && activePresenceRole !== currentUser) {
+        presenceRef.child(activePresenceRole).onDisconnect().cancel();
+        presenceRef.child(activePresenceRole).set({
+          online: false,
+          lastSeen: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+        }).catch(function() {});
+      }
+
+      if (isUnlocked) {
+        activePresenceRole = currentUser;
+        presenceRef.child(currentUser).onDisconnect().set({
+          online: false,
+          lastSeen: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+        });
+        presenceRef.child(currentUser).set({
+          online: true,
+          lastSeen: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+        }).catch(function() {});
+      } else if (activePresenceRole) {
+        presenceRef.child(activePresenceRole).set({
+          online: false,
+          lastSeen: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+        }).catch(function() {});
+      }
+      refreshPartnerStatus();
+    }
+
+    function refreshPartnerStatus() {
+      const partner = getPartnerUser();
+      const el = document.getElementById("partnerStatus");
+      const info = latestPresenceMap[partner];
+
+      if (info && info.online === true) {
+        el.className = "partner-status";
+        el.textContent = "● " + partner + " လိုင်းပေါ်ရှိနေသည်";
+      } else {
+        el.className = "partner-status partner-offline";
+        const lastText = info && info.lastSeen ? " (နောက်ဆုံး " + info.lastSeen + ")" : "";
+        el.textContent = "○ " + partner + " လိုင်းပေါ်မရှိပါ" + lastText;
+      }
+    }
+
+    function onUserChange() {
+      localStorage.setItem(ROLE_KEY, getCurrentUser());
+      syncPresenceState();
+      refreshTypingLabel(latestTypingMap);
+      reRenderAllMessages();
+      markIncomingAsRead();
+      resetAutoLockTimer();
+    }
+
+    function playNotificationSound() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(880, ctx.currentTime);
+        gain.gain.setValueAtTime(0.08, ctx.currentTime);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.14);
+      } catch (e) {}
+    }
+
+    function showSystemNotification(sender, previewText) {
+      if (!("Notification" in window)) return;
+      if (Notification.permission === "granted" && document.hidden) {
+        try {
+          new Notification(sender + " ထံမှ စာအသစ်", { body: previewText || "စာအသစ် ရောက်နေပါသည်" });
+        } catch (e) {}
+      }
+    }
+
+    function updateNewMessageAlert(hasNew) {
+      const banner = document.getElementById("newMsgBanner");
+      const badge = document.getElementById("lockNewMsgBadge");
+
+      if (hasNew && unreadIncomingCount > 0) {
+        document.title = "(" + unreadIncomingCount + " စာသစ်) မင်းအတွက်သာ";
+        if (isUnlocked) {
+          banner.style.display = "block";
+          banner.textContent = "စာအသစ် " + unreadIncomingCount + " စောင် ရောက်နေပါသည် (နှိပ်၍ ကြည့်ပါ)";
+          badge.style.display = "none";
+        } else {
+          banner.style.display = "none";
+          badge.style.display = "inline-block";
+          badge.textContent = "စာအသစ် " + unreadIncomingCount + " စောင် ရောက်နေပါသည်";
+        }
+      } else {
+        document.title = "မင်းအတွက်သာ (သီးသန့်)";
+        banner.style.display = "none";
+        badge.style.display = "none";
+      }
+    }
+
+    function dismissNewAlert() {
+      unreadIncomingCount = 0;
+      updateNewMessageAlert(false);
+      markIncomingAsRead();
+      const msgList = document.getElementById("messages");
+      msgList.scrollTop = msgList.scrollHeight;
+    }
+
+    function markIncomingAsRead() {
+      if (!isUnlocked) return;
+      const currentUser = getCurrentUser();
+      Object.keys(messageStore).forEach(function(key) {
+        const m = messageStore[key];
+        if (m && m.sender !== currentUser && !m.read) {
+          messagesRef.child(key).update({ read: true }).catch(function() {});
+        }
+      });
+    }
+
+    function initChatListeners() {
+      bindCurrentShardListeners();
+    }
+
+    function unlockApp() {
+      const now = Date.now();
+      const errEl = document.getElementById("pinError");
+      if (now < pinCooldownUntil) {
+        const secLeft = Math.ceil((pinCooldownUntil - now) / 1000);
+        errEl.textContent = "PIN အကြိမ်များနေသဖြင့် " + secLeft + " စက္ကန့် ခဏစောင့်ပါ။";
+        return;
+      }
+
+      const entered = document.getElementById("pinInput").value.trim();
+      if (entered === APP_PIN) {
+        failedPinAttempts = 0;
+        pinCooldownUntil = 0;
+        errEl.textContent = "";
+        isUnlocked = true;
+        document.getElementById("pinScreen").style.display = "none";
+        document.getElementById("mainApp").style.display = "flex";
+        document.getElementById("pinInput").value = "";
+
+        if ("Notification" in window && Notification.permission === "default") {
+          Notification.requestPermission().catch(function() {});
+        }
+
+        if (!isListenerStarted) {
+          initChatListeners();
+          isListenerStarted = true;
+        } else {
+          reRenderAllMessages();
+          markIncomingAsRead();
+        }
+        syncPresenceState();
+        updateNewMessageAlert(unreadIncomingCount > 0);
+        resetAutoLockTimer();
+        flushQueue();
+      } else {
+        failedPinAttempts += 1;
+        if (failedPinAttempts >= 5) {
+          pinCooldownUntil = Date.now() + 30000;
+          failedPinAttempts = 0;
+          errEl.textContent = "PIN ၅ ကြိမ်မှားသဖြင့် ၃၀ စက္ကန့် ခဏပိတ်ထားပါသည်။";
+        } else {
+          errEl.textContent = "PIN မှားနေပါတယ် (" + failedPinAttempts + "/5)။";
+        }
+      }
+    }
+
+    function lockApp() {
+      isUnlocked = false;
+      if (autoLockTimer) clearTimeout(autoLockTimer);
+      setTypingState(false);
+      syncPresenceState();
+      document.getElementById("mainApp").style.display = "none";
+      document.getElementById("pinScreen").style.display = "flex";
+      updateNewMessageAlert(unreadIncomingCount > 0);
+      document.getElementById("pinInput").focus();
+    }
+
+    document.getElementById("pinInput").addEventListener("keydown", function(event) {
+      if (event.key === "Enter") {
+        unlockApp();
+      }
+    });
+
+    function getQueue() {
+      try {
+        return JSON.parse(localStorage.getItem(QUEUE_KEY) || "[]");
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveQueue(arr) {
+      localStorage.setItem(QUEUE_KEY, JSON.stringify(arr));
+    }
+
+    function enqueueMessage(payload) {
+      const q = getQueue();
+      q.push({ shard: currentShard, payload: payload });
+      saveQueue(q);
+      document.getElementById("sendFeedback").textContent = "လိုင်းမကောင်းသဖြင့် စာ/ဖိုင်ကို ခဏသိမ်းထားပါသည် (လိုင်းရရင် အလိုလိုပို့မည်)။";
+    }
+
+    function flushQueue() {
+      if (!navigator.onLine) return;
+      const q = getQueue();
+      if (q.length === 0) return;
+      const remaining = [];
+      q.forEach(function(entry) {
+        const targetShard = entry && entry.shard ? entry.shard : currentShard;
+        const data = entry && entry.payload ? entry.payload : entry;
+        getShardDb(targetShard).ref("messages").push(data).catch(function() {
+          remaining.push({ shard: targetShard, payload: data });
+        });
+      });
+      saveQueue(remaining);
+    }
+
+    window.addEventListener("online", function() {
+      syncPresenceState();
+      flushQueue();
+    });
+
+    function refreshTypingLabel(typingMap) {
+      const map = typingMap || {};
+      const otherUser = getPartnerUser();
+      const typingEl = document.getElementById("typingStatus");
+      const parts = [];
+
+      if (isSelfTyping) {
+        parts.push("သင် စာရိုက်နေသည်...");
+      }
+      if (map[otherUser] === true) {
+        parts.push(otherUser + " စာရိုက်နေသည်...");
+      }
+      typingEl.textContent = parts.join(" • ");
+    }
+
+    function setTypingState(isTyping) {
+      isSelfTyping = isTyping;
+      refreshTypingLabel(latestTypingMap);
+      const sender = getCurrentUser();
+      typingRef.child(sender).set(isTyping ? true : false).catch(function() {});
+    }
+
+    document.getElementById("msgInput").addEventListener("input", function() {
+      if (!isUnlocked) return;
+      setTypingState(true);
+      if (typingTimeout) clearTimeout(typingTimeout);
+      typingTimeout = setTimeout(function() {
+        setTypingState(false);
+      }, 1500);
+    });
+
+    document.getElementById("msgInput").addEventListener("keydown", function(event) {
+      if (event.key === "Enter") {
+        sendMsg();
+      }
+    });
+
+    function formatPreviewLabel(item) {
+      if (!item) return "";
+      if (item.type === "audio") return "[အသံမက်ဆေ့ချ်]";
+      if (item.type === "image") return "[ဓာတ်ပုံ]";
+      if (item.type === "file") return "[ဖိုင်: " + (item.fileName || "file") + "]";
+      return item.text || "";
+    }
+
+    function setReplyTarget(key) {
+      const item = messageStore[key];
+      if (!item) return;
+      replyTarget = {
+        key: key,
+        sender: item.sender || "ကျွန်တော်",
+        text: formatPreviewLabel(item)
+      };
+      const bar = document.getElementById("replyPreviewBar");
+      document.getElementById("replyPreviewText").textContent = "↩ " + replyTarget.sender + " ကို ပြန်ဖြေရန်: " + replyTarget.text;
+      bar.style.display = "flex";
+      document.getElementById("msgInput").focus();
+    }
+
+    function clearReplyTarget() {
+      replyTarget = null;
+      document.getElementById("replyPreviewBar").style.display = "none";
+      document.getElementById("replyPreviewText").textContent = "";
+    }
+
+    function sendMsg() {
+      const msgInput = document.getElementById("msgInput");
+      const feedbackEl = document.getElementById("sendFeedback");
+      const sender = getCurrentUser();
+      const text = msgInput.value.trim();
+      if (text === "") return;
+
+      const now = new Date();
+      const time = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      const payload = {
+        sender: sender,
+        type: "text",
+        text: text,
+        time: time,
+        read: false,
+        edited: false,
+        replyTo: replyTarget ? { sender: replyTarget.sender, text: replyTarget.text } : null,
+        reactions: {}
+      };
+
+      msgInput.value = "";
+      msgInput.focus();
+      clearReplyTarget();
+      setTypingState(false);
+
+      if (!navigator.onLine) {
+        enqueueMessage(payload);
+        return;
+      }
+
+      feedbackEl.textContent = "စာပို့နေသည်...";
+      messagesRef.push(payload)
+        .then(function() {
+          feedbackEl.textContent = "ပို့ပြီးပါပြီ (" + time + ")";
+        })
+        .catch(function() {
+          enqueueMessage(payload);
+        });
+    }
+
+    function compressImageToDataUrl(file, maxWidth, quality, callback) {
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const scale = Math.min(1, maxWidth / img.width);
+          const canvas = document.createElement("canvas");
+          canvas.width = Math.max(1, Math.round(img.width * scale));
+          canvas.height = Math.max(1, Math.round(img.height * scale));
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          callback(canvas.toDataURL("image/jpeg", quality));
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function triggerBgPicker() {
+      document.getElementById("bgFileInput").value = "";
+      document.getElementById("bgFileInput").click();
+    }
+
+    function handleBgFileSelected(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      compressImageToDataUrl(file, 900, 0.68, function(dataUrl) {
+        if (dataUrl.length > 900000) {
+          document.getElementById("sendFeedback").textContent = "နောက်ခံပုံ ဆိုဒ်ကြီးနေသဖြင့် အခြားပုံငယ်တစ်ပုံ ရွေးပါ။";
+          return;
+        }
+        backgroundRef.set({
+          imageData: dataUrl,
+          updatedBy: getCurrentUser(),
+          updatedAt: Date.now()
+        }).then(function() {
+          document.getElementById("sendFeedback").textContent = "နှစ်ဖက်လုံးအတွက် နောက်ခံပုံ ပြောင်းပြီးပါပြီ။";
+        }).catch(function() {
+          document.getElementById("sendFeedback").textContent = "နောက်ခံပုံ ပြောင်းမရပါ။";
+        });
+      });
+    }
+
+    function applyBackgroundData(bgData) {
+      const msgEl = document.getElementById("messages");
+      if (bgData && bgData.imageData) {
+        msgEl.style.backgroundImage = "url('" + bgData.imageData + "')";
+        msgEl.classList.add("has-bg");
+      } else {
+        msgEl.style.backgroundImage = "";
+        msgEl.classList.remove("has-bg");
+      }
+    }
+
+    function triggerPhotoPicker() {
+      document.getElementById("photoFileInput").value = "";
+      document.getElementById("photoFileInput").click();
+    }
+
+    function handlePhotoFileSelected(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      compressImageToDataUrl(file, 800, 0.72, function(dataUrl) {
+        if (dataUrl.length > MAX_FILE_BYTES) {
+          document.getElementById("sendFeedback").textContent = "ဓာတ်ပုံဆိုဒ် ကြီးနေပါသည်။ ပိုသေးသောပုံ ရွေးပါ။";
+          return;
+        }
+        const now = new Date();
+        const time = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        const payload = {
+          sender: getCurrentUser(),
+          type: "image",
+          imageData: dataUrl,
+          time: time,
+          read: false,
+          edited: false,
+          replyTo: replyTarget ? { sender: replyTarget.sender, text: replyTarget.text } : null,
+          reactions: {}
+        };
+        clearReplyTarget();
+        if (!navigator.onLine) {
+          enqueueMessage(payload);
+          return;
+        }
+        document.getElementById("sendFeedback").textContent = "ဓာတ်ပုံပို့နေသည်...";
+        messagesRef.push(payload).then(function() {
+          document.getElementById("sendFeedback").textContent = "ဓာတ်ပုံ ပို့ပြီးပါပြီ (" + time + ")";
+        }).catch(function() {
+          enqueueMessage(payload);
+        });
+      });
+    }
+
+    function triggerDocFilePicker() {
+      document.getElementById("docFileInput").value = "";
+      document.getElementById("docFileInput").click();
+    }
+
+    function handleDocFileSelected(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      if (file.size > MAX_FILE_BYTES) {
+        document.getElementById("sendFeedback").textContent = "ဖိုင်ဆိုဒ် 650 KB ထက် ကျော်နေပါသည်။";
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const now = new Date();
+        const time = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        const payload = {
+          sender: getCurrentUser(),
+          type: "file",
+          fileName: file.name,
+          fileSize: Math.max(1, Math.round(file.size / 1024)) + " KB",
+          fileData: e.target.result,
+          time: time,
+          read: false,
+          edited: false,
+          replyTo: replyTarget ? { sender: replyTarget.sender, text: replyTarget.text } : null,
+          reactions: {}
+        };
+        clearReplyTarget();
+        if (!navigator.onLine) {
+          enqueueMessage(payload);
+          return;
+        }
+        document.getElementById("sendFeedback").textContent = "ဖိုင်ပို့နေသည်...";
+        messagesRef.push(payload).then(function() {
+          document.getElementById("sendFeedback").textContent = "ဖိုင် ပို့ပြီးပါပြီ (" + time + ")";
+        }).catch(function() {
+          enqueueMessage(payload);
+        });
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function toggleVoiceRecording() {
+      const btn = document.getElementById("voiceBtn");
+      if (!isRecording) {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          document.getElementById("sendFeedback").textContent = "ဤ Browser တွင် အသံဖမ်း၍ မရပါ။";
+          return;
+        }
+        navigator.mediaDevices.getUserMedia({ audio: true }).then(function(stream) {
+          audioChunks = [];
+          mediaRecorder = new MediaRecorder(stream);
+          mediaRecorder.ondataavailable = function(e) {
+            if (e.data && e.data.size > 0) audioChunks.push(e.data);
+          };
+          mediaRecorder.onstop = function() {
+            stream.getTracks().forEach(function(t) { t.stop(); });
+            const blob = new Blob(audioChunks, { type: "audio/webm" });
+            if (blob.size > MAX_FILE_BYTES) {
+              document.getElementById("sendFeedback").textContent = "အသံဖိုင် ရှည်လွန်းပါသည် (650 KB အတွင်းသာ)။";
+              return;
+            }
+            const reader = new FileReader();
+            reader.onload = function(ev) {
+              const now = new Date();
+              const time = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+              const payload = {
+                sender: getCurrentUser(),
+                type: "audio",
+                audioData: ev.target.result,
+                time: time,
+                read: false,
+                edited: false,
+                replyTo: replyTarget ? { sender: replyTarget.sender, text: replyTarget.text } : null,
+                reactions: {}
+              };
+              clearReplyTarget();
+              if (!navigator.onLine) {
+                enqueueMessage(payload);
+                return;
+              }
+              messagesRef.push(payload).then(function() {
+                document.getElementById("sendFeedback").textContent = "အသံမက်ဆေ့ချ် ပို့ပြီးပါပြီ။";
+              }).catch(function() {
+                enqueueMessage(payload);
+              });
+            };
+            reader.readAsDataURL(blob);
+          };
+          mediaRecorder.start();
+          isRecording = true;
+          btn.classList.add("recording");
+          btn.textContent = "⏹ ရပ်မယ်";
+        }).catch(function() {
+          document.getElementById("sendFeedback").textContent = "မိုက်ခရိုဖုန်း ခွင့်ပြုချက် လိုအပ်ပါသည်။";
+        });
+      } else if (mediaRecorder) {
+        mediaRecorder.stop();
+        isRecording = false;
+        btn.classList.remove("recording");
+        btn.textContent = "🎤 အသံ";
+      }
+    }
+
+    function toggleReaction(msgKey, emoji) {
+      const m = messageStore[msgKey];
+      if (!m) return;
+      const user = getCurrentUser();
+      const reactions = Object.assign({}, m.reactions || {});
+      const users = Array.isArray(reactions[emoji]) ? reactions[emoji].slice() : [];
+      const idx = users.indexOf(user);
+      if (idx >= 0) {
+        users.splice(idx, 1);
+      } else {
+        users.push(user);
+      }
+      if (users.length === 0) {
+        delete reactions[emoji];
+      } else {
+        reactions[emoji] = users;
+      }
+      messagesRef.child(msgKey).child("reactions").set(reactions).catch(function() {});
+    }
+
+    function editTextMessage(msgKey) {
+      const m = messageStore[msgKey];
+      if (!m || m.type !== "text") return;
+      const updated = prompt("စာသားကို ပြင်ဆင်ပါ:", m.text || "");
+      if (updated === null) return;
+      const trimmed = updated.trim();
+      if (!trimmed || trimmed === m.text) return;
+      messagesRef.child(msgKey).update({ text: trimmed, edited: true }).catch(function() {});
+    }
+
+    function deleteSingleMessage(msgKey) {
+      if (!confirm("ဤစာကို ဖျက်မှာ သေချာပါသလား?")) return;
+      messagesRef.child(msgKey).remove().catch(function() {});
+    }
+
+    function pinMessage(msgKey) {
+      const m = messageStore[msgKey];
+      if (!m) return;
+      pinnedRef.set({
+        key: msgKey,
+        sender: m.sender || "",
+        text: formatPreviewLabel(m),
+        pinnedBy: getCurrentUser()
+      }).catch(function() {});
+    }
+
+    function unpinMessage() {
+      pinnedRef.remove().catch(function() {});
+    }
+
+    function renderPinnedBar(pinData) {
+      const bar = document.getElementById("pinnedBar");
+      const txt = document.getElementById("pinnedText");
+      if (pinData && pinData.text) {
+        txt.textContent = "📌 " + (pinData.sender ? pinData.sender + ": " : "") + pinData.text;
+        bar.style.display = "flex";
+      } else {
+        txt.textContent = "";
+        bar.style.display = "none";
+      }
+    }
+
+    function scrollToPinnedMessage() {
+      if (!latestPinnedData || !latestPinnedData.key) return;
+      const el = document.getElementById("msg-" + latestPinnedData.key);
+      if (el) {
+        el.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+    }
+
+    function deleteReadMessages() {
+      if (!confirm("ဖတ်ပြီးသား စာများအားလုံးကို ဖျက်မှာ သေချာပါသလား?")) return;
+      const updates = {};
+      Object.keys(messageStore).forEach(function(key) {
+        if (messageStore[key] && messageStore[key].read) {
+          updates[key] = null;
+        }
+      });
+      messagesRef.update(updates).catch(function() {});
+    }
+
+    function clearAllMessages() {
+      if (!confirm("စာများအားလုံးကို ရှင်းလင်းမှာ သေချာပါသလား?")) return;
+      messagesRef.remove().catch(function() {});
+    }
+
+    function appendOrUpdateMessageElement(key, val) {
+      const query = (document.getElementById("searchInput").value || "").trim().toLowerCase();
+      const previewStr = formatPreviewLabel(val).toLowerCase();
+      const senderStr = (val.sender || "").toLowerCase();
+      const matches = !query || previewStr.indexOf(query) !== -1 || senderStr.indexOf(query) !== -1;
+
+      const msgList = document.getElementById("messages");
+      let el = document.getElementById("msg-" + key);
+
+      if (!matches) {
+        if (el) el.remove();
+        return;
+      }
+
+      if (!el) {
+        el = document.createElement("div");
+        el.id = "msg-" + key;
+        msgList.appendChild(el);
+      }
+
+      const isMine = val.sender === getCurrentUser();
+      el.className = "msg " + (isMine ? "msg-mine" : "msg-other");
+      el.innerHTML = "";
+
+      if (val.replyTo && val.replyTo.text) {
+        const rq = document.createElement("div");
+        rq.className = "reply-quote";
+        rq.textContent = "↩ " + (val.replyTo.sender || "") + ": " + val.replyTo.text;
+        el.appendChild(rq);
+      }
+
+      const meta = document.createElement("div");
+      meta.className = "msg-meta";
+      const senderSpan = document.createElement("span");
+      senderSpan.textContent = val.sender || "အသုံးပြုသူ";
+      meta.appendChild(senderSpan);
+
+      const actions = document.createElement("div");
+      actions.className = "msg-actions-inline";
+
+      const replyBtn = document.createElement("button");
+      replyBtn.className = "msg-mini-btn";
+      replyBtn.textContent = "↩";
+      replyBtn.title = "ပြန်ဖြေမည်";
+      replyBtn.onclick = function(ev) { ev.stopPropagation(); setReplyTarget(key); };
+      actions.appendChild(replyBtn);
+
+      const pinBtn = document.createElement("button");
+      pinBtn.className = "msg-mini-btn";
+      pinBtn.textContent = "📌";
+      pinBtn.title = "Pin လုပ်မည်";
+      pinBtn.onclick = function(ev) { ev.stopPropagation(); pinMessage(key); };
+      actions.appendChild(pinBtn);
+
+      if (isMine && val.type === "text") {
+        const editBtn = document.createElement("button");
+        editBtn.className = "msg-mini-btn";
+        editBtn.textContent = "ပြင်";
+        editBtn.onclick = function(ev) { ev.stopPropagation(); editTextMessage(key); };
+        actions.appendChild(editBtn);
+      }
+
+      if (isMine) {
+        const delBtn = document.createElement("button");
+        delBtn.className = "msg-mini-btn";
+        delBtn.textContent = "ဖျက်";
+        delBtn.onclick = function(ev) { ev.stopPropagation(); deleteSingleMessage(key); };
+        actions.appendChild(delBtn);
+      }
+
+      meta.appendChild(actions);
+      el.appendChild(meta);
+
+      if (val.type === "image" && val.imageData) {
+        const img = document.createElement("img");
+        img.className = "msg-image";
+        img.src = val.imageData;
+        img.alt = "image";
+        el.appendChild(img);
+      } else if (val.type === "audio" && val.audioData) {
+        const aud = document.createElement("audio");
+        aud.className = "msg-audio";
+        aud.controls = true;
+        aud.src = val.audioData;
+        el.appendChild(aud);
+      } else if (val.type === "file" && val.fileData) {
+        const card = document.createElement("div");
+        card.className = "file-card";
+        const info = document.createElement("div");
+        info.className = "file-info";
+        const fname = document.createElement("span");
+        fname.className = "file-name";
+        fname.textContent = val.fileName || "file";
+        const fsize = document.createElement("span");
+        fsize.className = "file-size";
+        fsize.textContent = val.fileSize || "";
+        info.appendChild(fname);
+        info.appendChild(fsize);
+
+        const dlBtn = document.createElement("a");
+        dlBtn.className = "file-dl-btn";
+        dlBtn.textContent = "ဒေါင်းလုဒ်";
+        dlBtn.href = val.fileData;
+        dlBtn.download = val.fileName || "download";
+        card.appendChild(info);
+        card.appendChild(dlBtn);
+        el.appendChild(card);
+      } else {
+        const bodyDiv = document.createElement("div");
+        bodyDiv.textContent = val.text || "";
+        el.appendChild(bodyDiv);
+      }
+
+      const reactRow = document.createElement("div");
+      reactRow.className = "reactions-row";
+      const currentUser = getCurrentUser();
+      QUICK_REACTIONS.forEach(function(emo) {
+        const list = (val.reactions && Array.isArray(val.reactions[emo])) ? val.reactions[emo] : [];
+        if (list.length > 0 || isMine === false) {
+          const pill = document.createElement("button");
+          pill.className = "react-pill";
+          const activeMark = list.indexOf(currentUser) >= 0 ? " ✓" : "";
+          pill.textContent = emo + (list.length > 0 ? " " + list.length + activeMark : "");
+          pill.onclick = function(ev) { ev.stopPropagation(); toggleReaction(key, emo); };
+          reactRow.appendChild(pill);
+        }
+      });
+      el.appendChild(reactRow);
+
+      const footer = document.createElement("div");
+      footer.className = "msg-footer";
+      const timeSpan = document.createElement("span");
+      timeSpan.textContent = (val.time || "") + (val.edited ? " (ပြင်ထားသည်)" : "");
+      const readSpan = document.createElement("span");
+      readSpan.textContent = isMine ? (val.read ? "ဖတ်ပြီး ✓✓" : "ပို့ပြီး ✓") : "";
+      footer.appendChild(timeSpan);
+      footer.appendChild(readSpan);
+      el.appendChild(footer);
+
+      if (initialLoadDone) {
+        msgList.scrollTop = msgList.scrollHeight;
+      }
+    }
+
+    function reRenderAllMessages() {
+      const msgList = document.getElementById("messages");
+      msgList.innerHTML = "";
+      Object.keys(messageStore).forEach(function(key) {
+        appendOrUpdateMessageElement(key, messageStore[key]);
+      });
+      msgList.scrollTop = msgList.scrollHeight;
+    }
+  </script>
+</body>
+</html>
