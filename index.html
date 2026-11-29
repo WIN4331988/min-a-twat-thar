@@ -608,7 +608,7 @@
         <option value="သူမ">သူမ</option>
       </select>
 
-      <label for="shardSelect">Shard:</label>
+      <label for="shardSelect">Project:</label>
       <select id="shardSelect" onchange="onShardChange()">
         <option value="proj1">Project 1 (Main)</option>
         <option value="proj2">Project 2</option>
@@ -649,7 +649,7 @@
     const MAX_FILE_BYTES = 650 * 1024;
     const QUICK_REACTIONS = ["❤️", "👍", "😂", "🙏"];
 
-    // Project 1 (ရှိပြီးသား Config)
+    // ၁။ Project 1 (Main - my-chat-app-3225a)
     const firebaseConfig_1 = {
       apiKey: "AIzaSyA7HEDOOiMfvzl_keq_X6fHlNGbiRnTmzk",
       authDomain: "my-chat-app-3225a.firebaseapp.com",
@@ -660,83 +660,109 @@
       appId: "1:937850763046:web:b9444a77af445fa59533e7"
     };
 
-    // Project 2 - မှတ်စုထဲမှ Config တန်ဖိုးများ ဖြည့်ထည့်ရန်
+    // ၂။ Project 2 (min-atwet-thar-2) — မှတ်စုထဲက တန်ဖိုးများ အစားထိုးထည့်ရန်
     const firebaseConfig_2 = {
-      apiKey: "...",
-      authDomain: "...",
+      apiKey: "PASTE_PROJECT_2_API_KEY",
+      authDomain: "PASTE_PROJECT_2_AUTH_DOMAIN",
       databaseURL: "https://min-atwet-thar-2-default-rtdb.firebaseio.com",
       projectId: "min-atwet-thar-2",
-      storageBucket: "...",
-      messagingSenderId: "...",
-      appId: "..."
+      storageBucket: "PASTE_PROJECT_2_STORAGE_BUCKET",
+      messagingSenderId: "PASTE_PROJECT_2_MESSAGING_SENDER_ID",
+      appId: "PASTE_PROJECT_2_APP_ID"
     };
 
-    // Project 3 - မှတ်စုထဲမှ Config တန်ဖိုးများ ဖြည့်ထည့်ရန်
+    // ၃။ Project 3 (min-atwet-thar-3) — မှတ်စုထဲက တန်ဖိုးများ အစားထိုးထည့်ရန်
     const firebaseConfig_3 = {
-      apiKey: "...",
-      authDomain: "...",
+      apiKey: "PASTE_PROJECT_3_API_KEY",
+      authDomain: "PASTE_PROJECT_3_AUTH_DOMAIN",
       databaseURL: "https://min-atwet-thar-3-default-rtdb.asia-southeast1.firebasedatabase.app",
       projectId: "min-atwet-thar-3",
-      storageBucket: "...",
-      messagingSenderId: "...",
-      appId: "..."
+      storageBucket: "PASTE_PROJECT_3_STORAGE_BUCKET",
+      messagingSenderId: "PASTE_PROJECT_3_MESSAGING_SENDER_ID",
+      appId: "PASTE_PROJECT_3_APP_ID"
     };
 
-    // Project 4 - မှတ်စုထဲမှ Config တန်ဖိုးများ ဖြည့်ထည့်ရန်
+    // ၄။ Project 4 (min-atwet-thar-4) — မှတ်စုထဲက တန်ဖိုးများ အစားထိုးထည့်ရန်
     const firebaseConfig_4 = {
-      apiKey: "...",
-      authDomain: "...",
+      apiKey: "PASTE_PROJECT_4_API_KEY",
+      authDomain: "PASTE_PROJECT_4_AUTH_DOMAIN",
       databaseURL: "https://min-atwet-thar-4-default-rtdb.firebaseio.com",
       projectId: "min-atwet-thar-4",
-      storageBucket: "...",
-      messagingSenderId: "...",
-      appId: "..."
+      storageBucket: "PASTE_PROJECT_4_STORAGE_BUCKET",
+      messagingSenderId: "PASTE_PROJECT_4_MESSAGING_SENDER_ID",
+      appId: "PASTE_PROJECT_4_APP_ID"
     };
 
-    // Project 5 - မှတ်စုထဲမှ Config တန်ဖိုးများ ဖြည့်ထည့်ရန်
+    // ၅။ Project 5 (min-atwet-thar-5) — မှတ်စုထဲက တန်ဖိုးများ အစားထိုးထည့်ရန်
     const firebaseConfig_5 = {
-      apiKey: "...",
-      authDomain: "...",
+      apiKey: "PASTE_PROJECT_5_API_KEY",
+      authDomain: "PASTE_PROJECT_5_AUTH_DOMAIN",
       databaseURL: "https://min-atwet-thar-5-default-rtdb.europe-west1.firebasedatabase.app",
       projectId: "min-atwet-thar-5",
-      storageBucket: "...",
-      messagingSenderId: "...",
-      appId: "..."
+      storageBucket: "PASTE_PROJECT_5_STORAGE_BUCKET",
+      messagingSenderId: "PASTE_PROJECT_5_MESSAGING_SENDER_ID",
+      appId: "PASTE_PROJECT_5_APP_ID"
     };
+
+    const SHARD_ORDER = ["proj1", "proj2", "proj3", "proj4", "proj5"];
 
     const SHARD_CONFIGS = {
-      proj1: { name: "app_main", config: firebaseConfig_1 },
-      proj2: { name: "app_shard_2", config: firebaseConfig_2 },
-      proj3: { name: "app_shard_3", config: firebaseConfig_3 },
-      proj4: { name: "app_shard_4", config: firebaseConfig_4 },
-      proj5: { name: "app_shard_5", config: firebaseConfig_5 }
+      proj1: { name: "app_proj_1", config: firebaseConfig_1 },
+      proj2: { name: "app_proj_2", config: firebaseConfig_2 },
+      proj3: { name: "app_proj_3", config: firebaseConfig_3 },
+      proj4: { name: "app_proj_4", config: firebaseConfig_4 },
+      proj5: { name: "app_proj_5", config: firebaseConfig_5 }
     };
 
+    function isConfigComplete(cfg) {
+      return Boolean(
+        cfg &&
+        cfg.apiKey && !cfg.apiKey.startsWith("PASTE_") &&
+        cfg.databaseURL && !cfg.databaseURL.startsWith("PASTE_") &&
+        cfg.projectId && !cfg.projectId.startsWith("PASTE_")
+      );
+    }
+
     const shardDbs = {};
+
+    // Project 1 မှ Project 5 အထိ အစဉ်လိုက် Initialize လုပ်ခြင်း
+    SHARD_ORDER.forEach(function(key) {
+      const entry = SHARD_CONFIGS[key];
+      if (!entry || !isConfigComplete(entry.config)) return;
+      try {
+        const existing = firebase.app(entry.name);
+        shardDbs[key] = existing.database();
+      } catch (e) {
+        const appInst = firebase.initializeApp(entry.config, entry.name);
+        shardDbs[key] = appInst.database();
+      }
+    });
+
+    if (!shardDbs.proj1) {
+      firebase.initializeApp(firebaseConfig_1, "app_proj_1");
+      shardDbs.proj1 = firebase.app("app_proj_1").database();
+    }
+
     function getShardDb(shardKey) {
       const key = SHARD_CONFIGS[shardKey] ? shardKey : "proj1";
       if (shardDbs[key]) return shardDbs[key];
-      const info = SHARD_CONFIGS[key];
-      let appInstance = null;
-      try {
-        appInstance = firebase.app(info.name);
-      } catch (e) {
-        if (info.config && info.config.apiKey && info.config.apiKey !== "...") {
-          appInstance = firebase.initializeApp(info.config, info.name);
-        } else {
-          appInstance = firebase.app("app_main");
+      const entry = SHARD_CONFIGS[key];
+      if (entry && isConfigComplete(entry.config)) {
+        try {
+          const inst = firebase.app(entry.name);
+          shardDbs[key] = inst.database();
+          return shardDbs[key];
+        } catch (e) {
+          const inst = firebase.initializeApp(entry.config, entry.name);
+          shardDbs[key] = inst.database();
+          return shardDbs[key];
         }
       }
-      shardDbs[key] = appInstance.database();
-      return shardDbs[key];
+      return shardDbs.proj1;
     }
 
-    // Main app instance initialization
-    firebase.initializeApp(firebaseConfig_1, "app_main");
-    shardDbs.proj1 = firebase.app("app_main").database();
-
     let currentShard = localStorage.getItem(SHARD_KEY) || "proj1";
-    if (!SHARD_CONFIGS[currentShard]) currentShard = "proj1";
+    if (!shardDbs[currentShard]) currentShard = "proj1";
     document.getElementById("shardSelect").value = currentShard;
 
     let db = getShardDb(currentShard);
@@ -924,13 +950,11 @@
 
     function onShardChange() {
       const selected = document.getElementById("shardSelect").value;
-      if (selected !== "proj1") {
-        const cfg = SHARD_CONFIGS[selected] && SHARD_CONFIGS[selected].config;
-        if (!cfg || !cfg.apiKey || cfg.apiKey === "...") {
-          document.getElementById("sendFeedback").textContent = "ဤ Project အတွက် Config တန်ဖိုးများ ဖြည့်ရန် လိုအပ်နေပါသည်။ Project 1 တွင် ဆက်လက်အသုံးပြုနေပါသည်။";
-          document.getElementById("shardSelect").value = currentShard;
-          return;
-        }
+      const entry = SHARD_CONFIGS[selected];
+      if (!entry || !isConfigComplete(entry.config)) {
+        document.getElementById("sendFeedback").textContent = "ဤ Project အတွက် Config တန်ဖိုးများ ဖြည့်ရန် လိုအပ်နေပါသည်။ လက်ရှိ Project တွင် ဆက်လက်အသုံးပြုနေပါသည်။";
+        document.getElementById("shardSelect").value = currentShard;
+        return;
       }
 
       if (activePresenceRole) {
@@ -957,7 +981,7 @@
       }
       syncPresenceState();
       flushQueue();
-      document.getElementById("sendFeedback").textContent = "Database Shard ပြောင်းလဲပြီးပါပြီ (" + SHARD_CONFIGS[currentShard].config.projectId + ")။";
+      document.getElementById("sendFeedback").textContent = "Project ပြောင်းလဲပြီးပါပြီ (" + entry.config.projectId + ")။";
       resetAutoLockTimer();
     }
 
