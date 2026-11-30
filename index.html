@@ -96,6 +96,7 @@
       cursor: pointer;
     }
 
+    .btn-music { background: #ad1457; font-weight: bold; }
     .btn-guide { background: #0277bd; }
     .btn-del-read { background: #ef6c00; }
     .btn-clear { background: #c62828; }
@@ -104,6 +105,46 @@
     .btn-font { background: #00796b; }
     .btn-bg { background: #8e24aa; }
     .btn-hide { background: #37474f; }
+
+    .mini-music-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      background: linear-gradient(90deg, rgba(173, 20, 87, 0.14), rgba(25, 118, 210, 0.14));
+      border: 1px solid rgba(173, 20, 87, 0.35);
+      padding: 4px 8px;
+      border-radius: 7px;
+      margin-bottom: 5px;
+      font-size: 11.5px;
+      flex-shrink: 0;
+    }
+
+    .mini-music-title {
+      flex: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .mini-music-ctrls {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .mini-music-ctrls button {
+      border: none;
+      background: #ad1457;
+      color: #ffffff;
+      border-radius: 5px;
+      padding: 2px 7px;
+      font-size: 11px;
+      cursor: pointer;
+    }
 
     .status-row {
       display: flex;
@@ -166,6 +207,18 @@
       padding: 3px 7px;
       border-radius: 6px;
       white-space: nowrap;
+    }
+
+    .route-badge.connected {
+      color: #2e7d32;
+      border-color: rgba(46, 125, 50, 0.4);
+      font-weight: bold;
+    }
+
+    .route-badge.disconnected {
+      color: #c62828;
+      border-color: rgba(198, 40, 40, 0.4);
+      font-weight: bold;
     }
 
     .pinned-bar {
@@ -242,7 +295,7 @@
 
     .search-box {
       flex: 1;
-      min-width: 120px;
+      min-width: 110px;
     }
 
     .messages {
@@ -580,6 +633,213 @@
       flex-shrink: 0;
     }
 
+    #musicModal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      z-index: 10002;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      box-sizing: border-box;
+    }
+
+    .music-card {
+      background: var(--bg-card);
+      color: var(--text-main);
+      max-width: 460px;
+      width: 100%;
+      border-radius: 14px;
+      padding: 14px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
+      max-height: 88vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .music-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      gap: 6px;
+    }
+
+    .music-header h4 {
+      margin: 0;
+      font-size: 14.5px;
+      color: #ad1457;
+    }
+
+    .music-close-btn {
+      border: none;
+      background: #455a64;
+      color: #ffffff;
+      border-radius: 6px;
+      padding: 4px 9px;
+      font-size: 11.5px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .music-pick-row {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .music-pick-btn {
+      flex: 1;
+      padding: 8px 10px;
+      border: none;
+      border-radius: 8px;
+      background: #1976d2;
+      color: #ffffff;
+      font-size: 12.5px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .music-clear-list-btn {
+      padding: 8px 10px;
+      border: none;
+      border-radius: 8px;
+      background: #c62828;
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .music-now-box {
+      background: var(--input-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 8px;
+    }
+
+    .music-now-title {
+      font-size: 13.5px;
+      font-weight: bold;
+      margin-bottom: 2px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .music-now-artist {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .music-controls-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .music-controls-row button {
+      flex: 1;
+      padding: 6px 8px;
+      border: none;
+      border-radius: 6px;
+      background: #ad1457;
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .music-controls-row button.secondary {
+      background: #455a64;
+    }
+
+    .music-controls-row button.active-mode {
+      background: #2e7d32;
+    }
+
+    .music-search-input {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 7px 9px;
+      border: 1px solid var(--border-color);
+      border-radius: 7px;
+      background: var(--input-bg);
+      color: var(--text-main);
+      font-size: 12.5px;
+      margin-bottom: 8px;
+    }
+
+    .music-playlist-scroll {
+      flex: 1;
+      overflow-y: auto;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 4px;
+      min-height: 110px;
+    }
+
+    .song-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 8px;
+      border-bottom: 1px solid var(--border-color);
+      cursor: pointer;
+      border-radius: 6px;
+    }
+
+    .song-row:last-child {
+      border-bottom: none;
+    }
+
+    .song-row:hover {
+      background: var(--input-bg);
+    }
+
+    .song-row.playing {
+      background: rgba(173, 20, 87, 0.14);
+      border-left: 3px solid #ad1457;
+    }
+
+    .song-row-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .song-row-title {
+      font-size: 12.5px;
+      font-weight: bold;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .song-row-artist {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .song-row-badge {
+      font-size: 11px;
+      color: #ad1457;
+      font-weight: bold;
+      flex-shrink: 0;
+    }
+
+    .music-status-msg {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 6px;
+      min-height: 15px;
+    }
+
     #pinScreen {
       position: fixed;
       inset: 0;
@@ -855,10 +1115,43 @@
     <textarea placeholder="မှတ်စုများ ရေးမှတ်ရန်...">နေ့စဉ်လုပ်ဆောင်ရန် မှတ်စုများ...</textarea>
   </div>
 
+  <div id="musicModal">
+    <div class="music-card">
+      <div class="music-header">
+        <h4>🎵 ဖုန်း/စက်ထဲက သီချင်းများ</h4>
+        <button type="button" class="music-close-btn" onclick="closeMusicModal()">ပိတ်မည် (နောက်ခံဆက်ဖွင့်)</button>
+      </div>
+
+      <input type="file" id="localSongsPicker" accept="audio/*" multiple style="display:none;" onchange="handleLocalSongsSelected(event)">
+
+      <div class="music-pick-row">
+        <button type="button" class="music-pick-btn" onclick="triggerLocalSongsPicker()">📂 ဖုန်းထဲက သီချင်းရွေးမယ် (အများအပြား ရွေးနိုင်သည်)</button>
+        <button type="button" class="music-clear-list-btn" onclick="clearLocalPlaylist()">ရှင်းမည်</button>
+      </div>
+
+      <div class="music-now-box">
+        <div class="music-now-title" id="musicNowTitle">သီချင်း ရွေးချယ်ပါ</div>
+        <div class="music-now-artist" id="musicNowArtist">“ဖုန်းထဲက သီချင်းရွေးမယ်” ခလုတ်ကို နှိပ်၍ ကိုယ့်ဖုန်းထဲက သီချင်းများ ရွေးထည့်ပါ</div>
+        <audio id="bgAudioPlayer" controls style="width:100%;height:34px;"></audio>
+        <div class="music-controls-row">
+          <button type="button" onclick="playPrevSong()">⏮ ရှေ့ပုဒ်</button>
+          <button type="button" id="musicPlayPauseBtn" onclick="togglePlayPauseSong()">▶ ဖွင့်မည်</button>
+          <button type="button" onclick="playNextSong()">⏭ နောက်ပုဒ်</button>
+          <button type="button" id="musicLoopBtn" class="secondary active-mode" onclick="toggleMusicAutoNext()">🔁 ဆက်တိုက်</button>
+        </div>
+      </div>
+
+      <input type="text" class="music-search-input" id="musicSearchInput" placeholder="🔍 ရွေးထားသော သီချင်းအမည် ရှာရန်..." oninput="renderMusicPlaylist()">
+
+      <div class="music-playlist-scroll" id="musicPlaylistList"></div>
+      <div class="music-status-msg" id="musicStatusMsg"></div>
+    </div>
+  </div>
+
   <div id="userGuideModal">
     <div class="guide-card">
       <div class="guide-top-bar">
-        <span class="guide-step-badge" id="guideStepBadge">ကဏ္ဍ ၁ / ၆</span>
+        <span class="guide-step-badge" id="guideStepBadge">ကဏ္ဍ ၁ / ၃</span>
         <div class="guide-audio-controls">
           <button type="button" class="guide-voice-btn" id="guideVoiceBtn" onclick="toggleGuideNarration()">🔊 နားထောင်မယ်</button>
           <button type="button" class="guide-skip-btn" onclick="closeUserGuide()">ကျော်သွားမယ်</button>
@@ -894,6 +1187,7 @@
         <h3>မင်းအတွက်သာ</h3>
       </div>
       <div class="header-actions">
+        <button class="btn-small btn-music" onclick="openMusicModal()">🎵 သီချင်း</button>
         <button class="btn-small btn-guide" onclick="openUserGuide(0)">❓ လမ်းညွှန်</button>
         <button class="btn-small btn-bg" onclick="triggerBgPicker()">နောက်ခံ</button>
         <button class="btn-small btn-font" onclick="changeFontSize(-2)">A-</button>
@@ -904,6 +1198,16 @@
         <button class="btn-small btn-clear" onclick="clearAllMessages()">အကုန်ရှင်း</button>
         <button class="btn-small btn-hide" onclick="activateQuickHide()">ဖျောက်</button>
         <button class="btn-small btn-lock" onclick="lockApp()">Lock</button>
+      </div>
+    </div>
+
+    <div class="mini-music-bar" id="miniMusicBar">
+      <div class="mini-music-title" id="miniMusicTitle" onclick="openMusicModal()">🎵 သီချင်း နားထောင်နေသည်</div>
+      <div class="mini-music-ctrls">
+        <button type="button" onclick="playPrevSong()">⏮</button>
+        <button type="button" id="miniPlayPauseBtn" onclick="togglePlayPauseSong()">⏸</button>
+        <button type="button" onclick="playNextSong()">⏭</button>
+        <button type="button" onclick="stopAndCloseMusic()" style="background:#455a64;">✕</button>
       </div>
     </div>
 
@@ -928,7 +1232,7 @@
         <option value="သူမ">သူမ</option>
       </select>
 
-      <span class="route-badge" id="autoRouteStatus">🧭 အခန်း ၁ နှင့် ချိတ်ဆက်နေသည်...</span>
+      <span class="route-badge" id="autoRouteStatus">🟡 အခန်း ၁ ချိတ်ဆက်နေသည်...</span>
 
       <input type="text" class="search-box" id="searchInput" placeholder="🔍 စာရှာရန်..." oninput="reRenderAllMessages()">
     </div>
@@ -967,7 +1271,7 @@
     const SHARD_KEY = "min_a_twat_thar_shard_v1";
     const THEME_KEY = "min_a_twat_thar_theme_v1";
     const FONT_KEY = "min_a_twat_thar_font_v1";
-    const GUIDE_SEEN_KEY = "min_a_twat_thar_guide_seen_v2";
+    const GUIDE_SEEN_KEY = "min_a_twat_thar_guide_seen_v4";
     const AUTO_LOCK_MS = 2 * 60 * 1000;
     const AUTO_DELETE_MS = 60 * 60 * 1000;
     const MAX_AGE_SANITY_MS = 7 * 24 * 60 * 60 * 1000;
@@ -977,56 +1281,26 @@
     const GUIDE_SLIDES = [
       {
         title: "မင်းအတွက်သာ — သီးသန့်ကမ္ဘာလေးထဲ ကြိုဆိုပါတယ်",
-        subtitle: "နှစ်ဦးတည်းအတွက်သာ ဖန်တီးထားတဲ့ သီးသန့် Chat & Memory Space ဖြစ်ပြီး လျှို့ဝှက်မှု၊ မြန်ဆန်မှုနဲ့ အဆင်ပြေမှုတို့ကို အဓိကထား တည်ဆောက်ထားပါတယ်။",
+        subtitle: "နှစ်ဦးတည်းအတွက်သာ ဖန်တီးထားတဲ့ သီးသန့် Chat & Music Space ဖြစ်ပါတယ်။",
         items: [
-          { head: "PIN လုံခြုံရေးစနစ်", desc: "App ဖွင့်တိုင်း PIN နံပါတ် လိုအပ်သလို ၅ ကြိမ်မှားရင် ၃၀ စက္ကန့် ခဏပိတ်ထားပြီး ၂ မိနစ်ကြာ မသုံးပါက အလိုလို Lock ကျသွားပါတယ်။" },
-          { head: "အခန်းကဏ္ဍ ရွေးချယ်မှု", desc: "အပေါ်ဘားက အသုံးပြုသူ နေရာမှာ ကျွန်တော် သို့မဟုတ် သူမ ရွေးချယ်ပြီး မိမိဘက်ကနေ တန်းပြီး စကားပြောနိုင်ပါတယ်။" },
-          { head: "အချိန်နှင့်တစ်ပြေးညီ အသိပေးချက်", desc: "စာအသစ်ဝင်လာရင် အသံလေးနဲ့ အသိပေးသလို Browser Tab ခေါင်းစဉ်နဲ့ Lock Screen မှာလည်း စာသစ်အရေအတွက်ကို ပြသပေးပါတယ်။" }
+          { head: "အခန်းကဏ္ဍ ရွေးချယ်မှု", desc: "ကွန်ပျူတာဘက်တွင် ကျွန်တော်၊ ပါတနာ့ဖုန်းဘက်တွင် သူမ ရွေးချယ်ထားပါက နှစ်ဖက်လုံး စာတန်းရောက်ပါမည်။" },
+          { head: "တိုက်ရိုက်ချိတ်ဆက်မှု အခြေအနေပြ", desc: "အသုံးပြုသူ ဘေးနားက Badge တွင် 🟢 အခန်း ၁ ချိတ်ဆက်ပြီး ဟု စိမ်းနေမှသာ Server နှင့် ချိတ်ဆက်မိကြောင်း သေချာပါမည်။" }
         ]
       },
       {
-        title: "အခန်း ၁ သီးသန့်ချိတ်ဆက်မှု (နောင်တွင် အကန့်ခွဲထပ်ထည့်နိုင်သည်)",
-        subtitle: "လက်ရှိတွင် ပိုင်ရှင်နှင့် ပါတနာအတွက် အခန်း ၁ ကို တိုက်ရိုက်ချိတ်ဆက်ထားပြီး နောင်တွင် အခြားသူများအတွက် ကျန်အကန့်များကို ထပ်မံပေါင်းချိတ်နိုင်ပါတယ်။",
+        title: "ဖုန်း/စက်ထဲက သီချင်းများ ရွေးဖွင့်နည်း (နည်းလမ်း ၂)",
+        subtitle: "လင့်ရှာစရာမလိုဘဲ မိမိဖုန်း သို့မဟုတ် ကွန်ပျူတာထဲက သီချင်းဖိုင်များကို တိုက်ရိုက်ရွေးဖွင့်နိုင်ပါတယ်။",
         items: [
-          { head: "အခန်း ၁ တိုက်ရိုက်ချိတ်ဆက်ခြင်း", desc: "ဖုန်းနှင့် ကွန်ပျူတာ နှစ်ခုလုံးကို အခန်း ၁ ထဲတွင် တူညီစွာ ချိတ်ဆက်ထားသဖြင့် အခန်းကွဲပြီး စာမရောက်ခြင်း မဖြစ်စေပါ။" },
-          { head: "နောင်တွင် အကန့်ခွဲထပ်ထည့်နိုင်ခြင်း", desc: "ကျန်ပရောဂျက် Config များကို မှတ်ချက်အဖြစ် သိမ်းထားပြီး လိုအပ်သည့်အခါ ပြန်လည်ပေါင်းစပ် အသုံးပြုနိုင်ပါသည်။" },
-          { head: "လက်ရှိရောက်နေသော လမ်းကြောင်းပြ", desc: "အသုံးပြုသူ ဘေးက Badge မှာ ချိတ်ဆက်ထားသော အခန်းအခြေအနေကို ရှင်းလင်းစွာ ပြပေးနေပါတယ်။" }
+          { head: "သီချင်းဖိုင်များ ရွေးချယ်ခြင်း", desc: "🎵 သီချင်း ခလုတ်ကို နှိပ်ပြီး ဖုန်းထဲက သီချင်းရွေးမယ် မှတစ်ဆင့် သီချင်းအပုဒ်များကို တစ်ပြိုင်နက် ရွေးထည့်နိုင်ပါသည်။" },
+          { head: "စာရိုက်ရင်း နောက်ခံဆက်ဖွင့်ခြင်း", desc: "သီချင်းဖွင့်ပြီး ပိတ်မည် နှိပ်ထားလျှင် ထိပ်ဘားတွင် Mini Player ပေါ်နေပြီး စာပို့စာဖတ်ရင်း ဆက်နားထောင်နိုင်ပါသည်။" }
         ]
       },
       {
-        title: "၁ နာရီပြည့်တာနဲ့ အော်တိုဖျက်တဲ့ စနစ်",
-        subtitle: "အချိန်ကြာလာတာနဲ့အမျှ ဒေတာပုံနေတာနဲ့ လျှို့ဝှက်ရေးအန္တရာယ်ကို ကာကွယ်ဖို့ ပို့လိုက်တဲ့ အချက်အလက်အားလုံးကို ၁ နာရီ ၆၀ မိနစ် ပြည့်တာနဲ့ အလိုလို ဖျက်ပစ်ပါတယ်။",
+        title: "၁ နာရီ အော်တိုဖျက်စနစ်နှင့် လုံခြုံရေး",
+        subtitle: "ပို့လိုက်တဲ့ စာနဲ့ ဖိုင်အားလုံးကို ၁ နာရီပြည့်တာနဲ့ အလိုလို ဖျက်ပစ်ပြီး PIN နံပါတ်ဖြင့် ကာကွယ်ထားပါတယ်။",
         items: [
-          { head: "ပို့ချိန်မှစ၍ တိကျစွာ ရေတွက်ခြင်း", desc: "စာ၊ စတေကာ၊ ဓာတ်ပုံ၊ အသံဖိုင်နဲ့ Document ဖိုင်တိုင်းမှာ ပို့ချိန် မှတ်သားထားပြီး ၆၀ မိနစ် ပြည့်တာနဲ့ Database ထဲကနေ အလိုလို ဖျက်ချပါတယ်။" },
-          { head: "၁၅ စက္ကန့်တစ်ကြိမ် အလိုလို စစ်ဆေးခြင်း", desc: "App ဖွင့်ထားစဉ် ၁၅ စက္ကန့်တစ်ကြိမ် သက်တမ်းကုန် စာဖိုင်များကို စစ်ဆေးရှင်းလင်းပေးပြီး စာအောက်ခြေမှာ ၁နာရီ လို့ အမှတ်အသား ပြပေးထားပါတယ်။" },
-          { head: "ကိုယ်တိုင် ရှင်းလင်းလိုပါက", desc: "ဖတ်ပြီးဖျက် ဖြင့် ဖတ်ပြီးသားစာများကိုသာ ဖျက်နိုင်သလို အကုန်ရှင်း ဖြင့်လည်း လက်ရှိအကန့်ထဲက စာများကို ချက်ချင်း ရှင်းလင်းနိုင်ပါတယ်။" }
-        ]
-      },
-      {
-        title: "စတေကာ ၁၂ မျိုး၊ Typing Alert နှင့် Chat စွမ်းဆောင်ရည်များ",
-        subtitle: "ခံစားချက်တွေကို ပိုပြီး ထိထိမိမိ ဖော်ပြနိုင်ဖို့ စတေကာ ၁၂ မျိုး၊ စာရိုက်နေစဉ် အချက်ပြစနစ်နဲ့ အဆင့်မြင့် Chat လုပ်ဆောင်ချက်တွေ ပါဝင်ပါတယ်။",
-        items: [
-          { head: "စာရိုက်နေစဉ် အချက်ပြစနစ်", desc: "တစ်ဖက်လူ စာရိုက်စပြုတာနဲ့ ထိပ်ဆုံးမှာ လှုပ်ရှားနေတဲ့ Badge လေးနဲ့ အသံတိုးတိုးလေး ချက်ချင်း အချက်ပြပေးပါတယ်။" },
-          { head: "စတေကာ ၁၂ မျိုး နှင်းဆီပွင့်၊ ပန်းစည်း၊ ပျော်ရွှင်မှု", desc: "စတေကာ ခလုတ်ကို နှိပ်ပြီး နှင်းဆီပွင့်၊ ပန်းစည်း၊ ကျူးလစ်ပန်းနဲ့ ပျော်ရွှင်မှု စတေကာ ၁၂ ခုကို အကြီးစားပုံစံနဲ့ တစ်ချက်နှိပ် ပို့နိုင်ပါတယ်။" },
-          { head: "Reply၊ Pin၊ Reaction နှင့် အသံဖိုင်", desc: "စာတစ်ကြောင်းချင်းစီကို ပြန်ဖြေခြင်း၊ အပေါ်မှာ Pin တင်ခြင်း၊ Emoji Reaction ပေးခြင်း၊ ကိုယ့်စာကို ပြန်ပြင်ဖျက်ခြင်း၊ ဓာတ်ပုံအသံဖိုင် ပို့ခြင်းတို့ကို လွယ်ကူစွာ ပြုလုပ်နိုင်ပါတယ်။" }
-        ]
-      },
-      {
-        title: "ရုပ်ထွက်စိတ်ကြိုက်ပြင်ဆင်မှု၊ Offline Queue နှင့် အရေးပေါ် ဖျောက်စနစ်",
-        subtitle: "မိမိမျက်စိနဲ့ အကိုက်ညီဆုံး ဖြစ်အောင် ရုပ်ထွက်ကို ညှိနိုင်သလို လိုင်းပြတ်ချိန်နဲ့ အရေးပေါ်အခြေအနေတွေအတွက်လည်း အသင့်ပြင်ဆင်ထားပါတယ်။",
-        items: [
-          { head: "Dark Mode၊ စာလုံးအရွယ်အစား နှင့် နောက်ခံပုံ", desc: "Dark ခလုတ်ဖြင့် ညဘက်ကြည့်ရလွယ်အောင် ပြောင်းနိုင်ပြီး A- A A+ ဖြင့် စာလုံးကြီးသေး ညှိနိုင်ကာ နောက်ခံ ခလုတ်ဖြင့် နှစ်ဖက်လုံးအတွက် နောက်ခံပုံ ပြောင်းနိုင်ပါတယ်။" },
-          { head: "အရေးပေါ် ဖျောက် စနစ်", desc: "ဘေးနားမှာ တစ်စုံတစ်ယောက် ရှိနေချိန် ဖျောက် ကို နှိပ်လိုက်ရင် ကိုယ်ပိုင်မှတ်စုစာမျက်နှာအဖြစ် ချက်ချင်းပြောင်းသွားပြီး ပြန်ဖွင့်မယ် နှိပ်မှ မူလ Chat ပြန်ပေါ်ပါမယ်။" },
-          { head: "Offline Queue နှင့် ရှာဖွေမှုစနစ်", desc: "အင်တာနက်လိုင်း ခဏပြတ်နေချိန် ပို့လိုက်တဲ့ စာဖိုင်တွေကို မပျောက်အောင် သိမ်းထားပြီး လိုင်းပြန်ရတာနဲ့ အလိုလို ပို့ပေးပါတယ်။ စာရှာရန် မှာလည်း စာသားအမည် ရိုက်ပြီး ချက်ချင်းရှာနိုင်ပါတယ်။" }
-        ]
-      },
-      {
-        title: "စတင်စမ်းသပ်ကြည့်ရန် အကြံပြုချက်များ",
-        subtitle: "လမ်းညွှန်ပြီးသွားရင် အောက်ပါအတိုင်း လက်တွေ့စမ်းသပ်ကြည့်ခြင်းဖြင့် App ရဲ့ လုပ်ဆောင်ချက်အားလုံးကို အပြည့်အဝ ခံစားနိုင်ပါတယ်။",
-        items: [
-          { head: "၁။ စတေကာတစ်ခု ပို့ကြည့်ပါ", desc: "စတေကာ ကို နှိပ်ပြီး နှင်းဆီပွင့် သို့မဟုတ် ပန်းစည်း တစ်ခုကို ပို့ကြည့်ပြီး စာအောက်ခြေမှာ ၁နာရီ ပါမပါ စစ်ဆေးကြည့်ပါ။" },
-          { head: "၂။ Typing Alert နဲ့ Reply ကို စမ်းကြည့်ပါ", desc: "စာရိုက်အကွက်မှာ စာစရိုက်ကြည့်ပြီး စာတစ်ကြောင်းရဲ့ ပြန်ဖြေ ခလုတ်ကို နှိပ်ကာ Quote ပြန်ဖြေကြည့်ပါ။" },
-          { head: "၃။ စိတ်ကြိုက် ပြင်ဆင်ကြည့်ပါ", desc: "Dark Mode၊ စာလုံးအရွယ်အစားနဲ့ ဖျောက် ခလုတ်တွေကို နှိပ်ကြည့်ပြီး ကိုယ်နဲ့ အဆင်ပြေဆုံး ပုံစံအတိုင်း အသုံးပြုပါ။ ပြန်ဖတ်ချင်ရင် လမ်းညွှန် ကို နှိပ်နိုင်ပါတယ်။" }
+          { head: "၁ နာရီ အော်တိုဖျက်ခြင်း", desc: "စာ၊ စတေကာ၊ ဓာတ်ပုံ၊ အသံဖိုင်နဲ့ Document ဖိုင်တိုင်း ၆၀ မိနစ်ပြည့်တာနဲ့ အလိုလို ဖျက်ချပါတယ်။" },
+          { head: "PIN နှင့် ဖျောက် စနစ်", desc: "၂ မိနစ်ကြာ မသုံးပါက အလိုလို Lock ကျသွားသလို ဖျောက် ခလုတ်ဖြင့်လည်း မှတ်စုမျက်နှာပြင်အဖြစ် ချက်ချင်းပြောင်းနိုင်ပါတယ်။" }
         ]
       }
     ];
@@ -1046,7 +1320,7 @@
       { emoji: "💖", label: "ရင်ခုန်သံ" }
     ];
 
-    /* ပရောဂျက် ၁ (လက်ရှိ အသုံးပြုမည့် အခန်း ၁) */
+    /* ပရောဂျက် ၁ (အခန်း ၁) */
     const firebaseConfig_1 = {
       apiKey: "AIzaSyA7HEDOOiMfvzl_keq_X6fHlNGbiRnTmzk",
       authDomain: "my-chat-app-3225a.firebaseapp.com",
@@ -1057,15 +1331,7 @@
       appId: "1:937850763046:web:b9444a77af445fa59533e7"
     };
 
-    /* နောင်မှ ပြန်ပေါင်းချိတ်ရန် သိမ်းထားသော ပရောဂျက် ၂ - ၅ Config များ:
-    const firebaseConfig_2 = { ... };
-    const firebaseConfig_3 = { ... };
-    const firebaseConfig_4 = { ... };
-    const firebaseConfig_5 = { ... };
-    */
-
     const SHARD_ORDER = ["proj1"];
-
     const SHARD_CONFIGS = {
       proj1: { name: "app_proj_1", label: "အကန့် ၁", config: firebaseConfig_1 }
     };
@@ -1093,6 +1359,7 @@
     let backgroundRef = db.ref("background");
     let pinnedRef = db.ref("pinned");
     let presenceRef = db.ref("presence");
+    let connectedRef = db.ref(".info/connected");
     let recentMessagesQuery = messagesRef.orderByKey().limitToLast(60);
 
     const savedRole = localStorage.getItem(ROLE_KEY);
@@ -1111,6 +1378,7 @@
     applyFontSize();
 
     let isUnlocked = false;
+    let isFirebaseConnected = false;
     let isListenerStarted = false;
     let initialLoadDone = false;
     let unreadIncomingCount = 0;
@@ -1131,6 +1399,214 @@
     let messageStore = {};
     let currentGuideSlide = 0;
     let isGuideSpeaking = false;
+
+    /* Local Device Music Playlist State */
+    let localSongs = [];
+    let currentSongIndex = -1;
+    let isMusicAutoNext = true;
+    const bgAudioEl = document.getElementById("bgAudioPlayer");
+
+    bgAudioEl.addEventListener("play", function() {
+      updateMusicPlayButtons(true);
+    });
+
+    bgAudioEl.addEventListener("pause", function() {
+      updateMusicPlayButtons(false);
+    });
+
+    bgAudioEl.addEventListener("ended", function() {
+      if (isMusicAutoNext && localSongs.length > 0) {
+        playNextSong();
+      } else {
+        updateMusicPlayButtons(false);
+      }
+    });
+
+    bgAudioEl.addEventListener("error", function() {
+      document.getElementById("musicStatusMsg").textContent =
+        "⚠️ ဤသီချင်းဖိုင်ကို ဖွင့်မရပါ။ အခြားသီချင်းတစ်ပုဒ် ပြန်ရွေးကြည့်ပါ။";
+      updateMusicPlayButtons(false);
+    });
+
+    function triggerLocalSongsPicker() {
+      document.getElementById("localSongsPicker").value = "";
+      document.getElementById("localSongsPicker").click();
+    }
+
+    function handleLocalSongsSelected(event) {
+      const files = event.target.files;
+      if (!files || files.length === 0) return;
+
+      const startIndex = localSongs.length;
+      for (let i = 0; i < files.length; i++) {
+        const f = files[i];
+        const cleanName = f.name.replace(/\.[^/.]+$/, "");
+        const blobUrl = URL.createObjectURL(f);
+        localSongs.push({
+          title: cleanName || f.name,
+          sizeText: Math.max(1, Math.round(f.size / (1024 * 1024) * 10) / 10) + " MB",
+          url: blobUrl
+        });
+      }
+
+      document.getElementById("musicStatusMsg").textContent =
+        "သီချင်း " + files.length + " ပုဒ် ထည့်ပြီးပါပြီ (စုစုပေါင်း " + localSongs.length + " ပုဒ်)။";
+      renderMusicPlaylist();
+
+      if (currentSongIndex < 0 && localSongs.length > startIndex) {
+        playSongAtIndex(startIndex);
+      }
+    }
+
+    function clearLocalPlaylist() {
+      bgAudioEl.pause();
+      bgAudioEl.removeAttribute("src");
+      localSongs.forEach(function(s) {
+        if (s && s.url && s.url.indexOf("blob:") === 0) {
+          try { URL.revokeObjectURL(s.url); } catch (e) {}
+        }
+      });
+      localSongs = [];
+      currentSongIndex = -1;
+      document.getElementById("musicNowTitle").textContent = "သီချင်း ရွေးချယ်ပါ";
+      document.getElementById("musicNowArtist").textContent = "“ဖုန်းထဲက သီချင်းရွေးမယ်” ခလုတ်ကို နှိပ်၍ ကိုယ့်ဖုန်းထဲက သီချင်းများ ရွေးထည့်ပါ";
+      document.getElementById("miniMusicBar").style.display = "none";
+      document.getElementById("musicStatusMsg").textContent = "သီချင်းစာရင်း ရှင်းလင်းပြီးပါပြီ။";
+      renderMusicPlaylist();
+    }
+
+    function updateMusicPlayButtons(isPlaying) {
+      const modalBtn = document.getElementById("musicPlayPauseBtn");
+      const miniBtn = document.getElementById("miniPlayPauseBtn");
+      if (modalBtn) modalBtn.textContent = isPlaying ? "⏸ ခဏရပ်" : "▶ ဖွင့်မည်";
+      if (miniBtn) miniBtn.textContent = isPlaying ? "⏸" : "▶";
+    }
+
+    function openMusicModal() {
+      renderMusicPlaylist();
+      document.getElementById("musicModal").style.display = "flex";
+      resetAutoLockTimer();
+    }
+
+    function closeMusicModal() {
+      document.getElementById("musicModal").style.display = "none";
+      if (currentSongIndex >= 0 && localSongs[currentSongIndex]) {
+        document.getElementById("miniMusicBar").style.display = "flex";
+      }
+      resetAutoLockTimer();
+    }
+
+    function stopAndCloseMusic() {
+      bgAudioEl.pause();
+      bgAudioEl.currentTime = 0;
+      currentSongIndex = -1;
+      document.getElementById("miniMusicBar").style.display = "none";
+      renderMusicPlaylist();
+    }
+
+    function toggleMusicAutoNext() {
+      isMusicAutoNext = !isMusicAutoNext;
+      const btn = document.getElementById("musicLoopBtn");
+      if (isMusicAutoNext) {
+        btn.classList.add("active-mode");
+        btn.textContent = "🔁 ဆက်တိုက်";
+      } else {
+        btn.classList.remove("active-mode");
+        btn.textContent = "🔂 တစ်ပုဒ်တည်း";
+      }
+    }
+
+    function playSongAtIndex(idx) {
+      if (idx < 0 || idx >= localSongs.length) return;
+      currentSongIndex = idx;
+      const song = localSongs[idx];
+      document.getElementById("musicNowTitle").textContent = song.title;
+      document.getElementById("musicNowArtist").textContent = "ဖုန်း/စက်တွင်း သီချင်း • " + (song.sizeText || "");
+      document.getElementById("miniMusicTitle").textContent = "🎵 " + song.title;
+      document.getElementById("musicStatusMsg").textContent = "ဖွင့်နေသည်: " + song.title;
+
+      bgAudioEl.src = song.url;
+      bgAudioEl.play().catch(function() {
+        document.getElementById("musicStatusMsg").textContent =
+          "▶ ခလုတ်ကို နှိပ်၍ စတင်ဖွင့်ပါ။";
+      });
+      renderMusicPlaylist();
+    }
+
+    function togglePlayPauseSong() {
+      if (localSongs.length === 0) {
+        triggerLocalSongsPicker();
+        return;
+      }
+      if (currentSongIndex < 0) {
+        playSongAtIndex(0);
+        return;
+      }
+      if (bgAudioEl.paused) {
+        bgAudioEl.play().catch(function() {});
+      } else {
+        bgAudioEl.pause();
+      }
+    }
+
+    function playNextSong() {
+      if (localSongs.length === 0) return;
+      const nextIdx = (currentSongIndex + 1) % localSongs.length;
+      playSongAtIndex(nextIdx);
+    }
+
+    function playPrevSong() {
+      if (localSongs.length === 0) return;
+      const prevIdx = currentSongIndex <= 0 ? localSongs.length - 1 : currentSongIndex - 1;
+      playSongAtIndex(prevIdx);
+    }
+
+    function renderMusicPlaylist() {
+      const listEl = document.getElementById("musicPlaylistList");
+      const q = (document.getElementById("musicSearchInput").value || "").trim().toLowerCase();
+      listEl.innerHTML = "";
+
+      if (localSongs.length === 0) {
+        const emptyDiv = document.createElement("div");
+        emptyDiv.style.padding = "16px 10px";
+        emptyDiv.style.textAlign = "center";
+        emptyDiv.style.fontSize = "12px";
+        emptyDiv.style.opacity = "0.75";
+        emptyDiv.textContent = "သီချင်း မရွေးရသေးပါ။ အပေါ်က “ဖုန်းထဲက သီချင်းရွေးမယ်” ကို နှိပ်ပြီး ရွေးထည့်ပါ။";
+        listEl.appendChild(emptyDiv);
+        return;
+      }
+
+      localSongs.forEach(function(song, index) {
+        const matchTitle = song.title.toLowerCase().indexOf(q) !== -1;
+        if (q && !matchTitle) return;
+
+        const row = document.createElement("div");
+        row.className = "song-row" + (index === currentSongIndex ? " playing" : "");
+        row.onclick = function() {
+          playSongAtIndex(index);
+        };
+
+        const info = document.createElement("div");
+        info.className = "song-row-info";
+        const t = document.createElement("div");
+        t.className = "song-row-title";
+        t.textContent = (index + 1) + ". " + song.title;
+        const a = document.createElement("div");
+        a.className = "song-row-artist";
+        a.textContent = song.sizeText || "";
+        info.appendChild(t);
+        info.appendChild(a);
+
+        const badge = document.createElement("span");
+        badge.className = "song-row-badge";
+        badge.textContent = index === currentSongIndex ? "🔊 ဖွင့်နေသည်" : "▶";
+
+        row.appendChild(info);
+        row.appendChild(badge);
+        listEl.appendChild(row);
+      });
+    }
 
     (function initStickerDrawer() {
       const drawer = document.getElementById("stickerDrawer");
@@ -1377,7 +1853,23 @@
       purgeExpiredMessages();
     }, 15000);
 
-    function switchShardInternal(targetShard, reasonText) {
+    function updateConnectionBadge(connected) {
+      isFirebaseConnected = connected;
+      const badge = document.getElementById("autoRouteStatus");
+      if (connected) {
+        badge.className = "route-badge connected";
+        badge.textContent = "🟢 အခန်း ၁ ချိတ်ဆက်ပြီး";
+        if (isUnlocked) {
+          syncPresenceState();
+          flushQueue();
+        }
+      } else {
+        badge.className = "route-badge disconnected";
+        badge.textContent = "🔴 အခန်း ၁ ပြတ်တောက်နေသည်";
+      }
+    }
+
+    function autoRouteToBestShard() {
       currentShard = "proj1";
       localStorage.setItem(SHARD_KEY, currentShard);
       db = getShardDb(currentShard);
@@ -1386,9 +1878,8 @@
       backgroundRef = db.ref("background");
       pinnedRef = db.ref("pinned");
       presenceRef = db.ref("presence");
+      connectedRef = db.ref(".info/connected");
       recentMessagesQuery = messagesRef.orderByKey().limitToLast(60);
-
-      document.getElementById("autoRouteStatus").textContent = "🧭 အကန့် ၁ (" + (reasonText || "ချိတ်ဆက်ပြီး") + ")";
 
       if (!isListenerStarted) {
         bindCurrentShardListeners();
@@ -1396,19 +1887,6 @@
       }
       syncPresenceState();
       flushQueue();
-    }
-
-    function autoRouteToBestShard() {
-      switchShardInternal("proj1", "အခန်း ၁ သီးသန့်ချိတ်ဆက်ပြီး");
-    }
-
-    function detachCurrentShardListeners() {
-      if (!isListenerStarted) return;
-      recentMessagesQuery.off();
-      typingRef.off();
-      backgroundRef.off();
-      pinnedRef.off();
-      presenceRef.off();
     }
 
     function bindCurrentShardListeners() {
@@ -1425,6 +1903,10 @@
       refreshPartnerStatus();
       renderPinnedBar(null);
       applyBackgroundData(null);
+
+      connectedRef.on("value", function(snap) {
+        updateConnectionBadge(snap.val() === true);
+      });
 
       recentMessagesQuery.on("child_added", function(snap) {
         const key = snap.key;
@@ -1449,6 +1931,9 @@
             messagesRef.child(key).update({ read: true }).catch(function() {});
           }
         }
+      }, function(err) {
+        document.getElementById("sendFeedback").textContent =
+          "⚠️ စာဖတ်ခွင့် ပိတ်ထားပါသည် (Firebase Rules တွင် .read: true ဖွင့်ပါ): " + (err && err.message ? err.message : "");
       });
 
       recentMessagesQuery.on("child_changed", function(snap) {
@@ -1803,7 +2288,7 @@
       let settled = false;
       const fallbackTimer = setTimeout(function() {
         if (!settled) {
-          feedbackEl.textContent = successMsg + " (ချိတ်ဆက်မှု အခြေအနေ စစ်ဆေးနေသည်)";
+          feedbackEl.textContent = "⚠️ Server သို့ စာပို့မပြီးသေးပါ (Firebase Rules သို့မဟုတ် အင်တာနက် စစ်ဆေးပါ)။";
         }
       }, 4000);
 
@@ -1825,7 +2310,7 @@
           settled = true;
           clearTimeout(fallbackTimer);
           const errText = err && err.message ? err.message : "Database error";
-          feedbackEl.textContent = failPrefix + ": " + errText;
+          feedbackEl.textContent = "⚠️ " + failPrefix + ": " + errText;
           enqueueMessage(payload);
         });
     }
