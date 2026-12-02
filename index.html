@@ -1272,293 +1272,1043 @@
     const THEME_KEY = "min_a_twat_thar_theme_v1";
     const FONT_KEY = "min_a_twat_thar_font_v1";
     const GUIDE_SEEN_KEY = "min_a_twat_thar_guide_seen_v4";
-    const AUTO_LOCK_MS = 2 * 60 * 1000;
-    const AUTO_DELETE_MS = 60 * 60 * 1000;
-    const MAX_AGE_SANITY_MS = 7 * 24 * 60 * 60 * 1000;
-    const MAX_FILE_BYTES = 650 * 1024;
-    const QUICK_REACTIONS = ["❤️", "👍", "😂", "🙏"];
+    const BG_KEY = "min_a_twat_thar_bg_v1";
+    const ONE_HOUR_MS = 60 * 60 * 1000;
 
-    const GUIDE_SLIDES = [
-      {
-        title: "မင်းအတွက်သာ — သီးသန့်ကမ္ဘာလေးထဲ ကြိုဆိုပါတယ်",
-        subtitle: "နှစ်ဦးတည်းအတွက်သာ ဖန်တီးထားတဲ့ သီးသန့် Chat & Music Space ဖြစ်ပါတယ်။",
-        items: [
-          { head: "အခန်းကဏ္ဍ ရွေးချယ်မှု", desc: "ကွန်ပျူတာဘက်တွင် ကျွန်တော်၊ ပါတနာ့ဖုန်းဘက်တွင် သူမ ရွေးချယ်ထားပါက နှစ်ဖက်လုံး စာတန်းရောက်ပါမည်။" },
-          { head: "တိုက်ရိုက်ချိတ်ဆက်မှု အခြေအနေပြ", desc: "အသုံးပြုသူ ဘေးနားက Badge တွင် 🟢 အခန်း ၁ ချိတ်ဆက်ပြီး ဟု စိမ်းနေမှသာ Server နှင့် ချိတ်ဆက်မိကြောင်း သေချာပါမည်။" }
-        ]
-      },
-      {
-        title: "ဖုန်း/စက်ထဲက သီချင်းများ ရွေးဖွင့်နည်း (နည်းလမ်း ၂)",
-        subtitle: "လင့်ရှာစရာမလိုဘဲ မိမိဖုန်း သို့မဟုတ် ကွန်ပျူတာထဲက သီချင်းဖိုင်များကို တိုက်ရိုက်ရွေးဖွင့်နိုင်ပါတယ်။",
-        items: [
-          { head: "သီချင်းဖိုင်များ ရွေးချယ်ခြင်း", desc: "🎵 သီချင်း ခလုတ်ကို နှိပ်ပြီး ဖုန်းထဲက သီချင်းရွေးမယ် မှတစ်ဆင့် သီချင်းအပုဒ်များကို တစ်ပြိုင်နက် ရွေးထည့်နိုင်ပါသည်။" },
-          { head: "စာရိုက်ရင်း နောက်ခံဆက်ဖွင့်ခြင်း", desc: "သီချင်းဖွင့်ပြီး ပိတ်မည် နှိပ်ထားလျှင် ထိပ်ဘားတွင် Mini Player ပေါ်နေပြီး စာပို့စာဖတ်ရင်း ဆက်နားထောင်နိုင်ပါသည်။" }
-        ]
-      },
-      {
-        title: "၁ နာရီ အော်တိုဖျက်စနစ်နှင့် လုံခြုံရေး",
-        subtitle: "ပို့လိုက်တဲ့ စာနဲ့ ဖိုင်အားလုံးကို ၁ နာရီပြည့်တာနဲ့ အလိုလို ဖျက်ပစ်ပြီး PIN နံပါတ်ဖြင့် ကာကွယ်ထားပါတယ်။",
-        items: [
-          { head: "၁ နာရီ အော်တိုဖျက်ခြင်း", desc: "စာ၊ စတေကာ၊ ဓာတ်ပုံ၊ အသံဖိုင်နဲ့ Document ဖိုင်တိုင်း ၆၀ မိနစ်ပြည့်တာနဲ့ အလိုလို ဖျက်ချပါတယ်။" },
-          { head: "PIN နှင့် ဖျောက် စနစ်", desc: "၂ မိနစ်ကြာ မသုံးပါက အလိုလို Lock ကျသွားသလို ဖျောက် ခလုတ်ဖြင့်လည်း မှတ်စုမျက်နှာပြင်အဖြစ် ချက်ချင်းပြောင်းနိုင်ပါတယ်။" }
-        ]
-      }
-    ];
-
-    const EMOJI_STICKERS = [
-      { emoji: "🌹", label: "နှင်းဆီပွင့်" },
-      { emoji: "💐", label: "ပန်းစည်း" },
-      { emoji: "🌷", label: "ကျူးလစ်ပန်း" },
-      { emoji: "🌺", label: "ပန်းပွင့်လှ" },
-      { emoji: "😊", label: "ပျော်ရွှင်မှု" },
-      { emoji: "🥰", label: "ချစ်ခင်မှု" },
-      { emoji: "😍", label: "နှစ်သက်မှု" },
-      { emoji: "😘", label: "အနမ်းလေး" },
-      { emoji: "😂", label: "ရယ်မောပျော်ရွှင်" },
-      { emoji: "🥳", label: "ဂုဏ်ပြုပျော်ရွှင်" },
-      { emoji: "❤️", label: "အသည်းနှလုံး" },
-      { emoji: "💖", label: "ရင်ခုန်သံ" }
-    ];
-
-    /* ပရောဂျက် ၁ (အခန်း ၁) */
-    const firebaseConfig_1 = {
-      apiKey: "AIzaSyA7HEDOOiMfvzl_keq_X6fHlNGbiRnTmzk",
+    // ကိုယ့် Firebase Console ထဲက Config ကို အတိအကျ ထည့်ပါ
+    const firebaseConfig = {
+      apiKey: "YOUR_FIREBASE_API_KEY",
       authDomain: "my-chat-app-3225a.firebaseapp.com",
       databaseURL: "https://my-chat-app-3225a-default-rtdb.asia-southeast1.firebasedatabase.app",
       projectId: "my-chat-app-3225a",
-      storageBucket: "my-chat-app-3225a.firebasestorage.app",
-      messagingSenderId: "937850763046",
-      appId: "1:937850763046:web:b9444a77af445fa59533e7"
+      storageBucket: "my-chat-app-3225a.appspot.com",
+      messagingSenderId: "YOUR_SENDER_ID",
+      appId: "YOUR_APP_ID"
     };
 
-    const SHARD_ORDER = ["proj1"];
-    const SHARD_CONFIGS = {
-      proj1: { name: "app_proj_1", label: "အကန့် ၁", config: firebaseConfig_1 }
-    };
+    const STICKERS = [
+      { emoji: "❤️", label: "ချစ်တယ်" },
+      { emoji: "😘", label: "အနမ်း" },
+      { emoji: "🥰", label: "ကြည်နူး" },
+      { emoji: "😂", label: "ရယ်တယ်" },
+      { emoji: "😢", label: "ဝမ်းနည်း" },
+      { emoji: "🥺", label: "တောင်းဆို" },
+      { emoji: "🙏", label: "ကျေးဇူး" },
+      { emoji: "✨", label: "လှပ" }
+    ];
 
-    const shardDbs = {};
-    SHARD_ORDER.forEach(function(key) {
-      const entry = SHARD_CONFIGS[key];
-      try {
-        shardDbs[key] = firebase.app(entry.name).database();
-      } catch (e) {
-        shardDbs[key] = firebase.initializeApp(entry.config, entry.name).database();
-      }
-    });
+    let db = null;
+    let messagesRef = null;
+    let presenceRef = null;
+    let typingRef = null;
+    let pinRef = null;
 
-    function getShardDb(shardKey) {
-      return shardDbs[shardKey] || shardDbs.proj1;
-    }
-
-    let currentShard = "proj1";
-    localStorage.setItem(SHARD_KEY, currentShard);
-
-    let db = getShardDb(currentShard);
-    let messagesRef = db.ref("messages");
-    let typingRef = db.ref("typing");
-    let backgroundRef = db.ref("background");
-    let pinnedRef = db.ref("pinned");
-    let presenceRef = db.ref("presence");
-    let connectedRef = db.ref(".info/connected");
-    let recentMessagesQuery = messagesRef.orderByKey().limitToLast(60);
-
-    const savedRole = localStorage.getItem(ROLE_KEY);
-    if (savedRole === "ကျွန်တော်" || savedRole === "သူမ") {
-      document.getElementById("userName").value = savedRole;
-    }
-
-    if (localStorage.getItem(THEME_KEY) === "dark") {
-      document.body.classList.add("dark-mode");
-    }
-
-    let currentFontSize = parseInt(localStorage.getItem(FONT_KEY) || "15", 10);
-    if (isNaN(currentFontSize) || currentFontSize < 12 || currentFontSize > 24) {
-      currentFontSize = 15;
-    }
-    applyFontSize();
-
+    const allMessagesMap = new Map();
+    let pinnedMsgId = null;
+    let replyTarget = null;
     let isUnlocked = false;
-    let isFirebaseConnected = false;
-    let isListenerStarted = false;
-    let initialLoadDone = false;
-    let unreadIncomingCount = 0;
-    let failedPinAttempts = 0;
-    let pinCooldownUntil = 0;
-    let autoLockTimer = null;
+    let isConnected = false;
     let typingTimeout = null;
-    let isSelfTyping = false;
-    let wasPartnerTyping = false;
     let mediaRecorder = null;
     let audioChunks = [];
     let isRecording = false;
-    let replyTarget = null;
-    let latestTypingMap = {};
-    let latestPresenceMap = {};
-    let latestPinnedData = null;
-    let activePresenceRole = null;
-    let messageStore = {};
-    let currentGuideSlide = 0;
-    let isGuideSpeaking = false;
+    let isFlushingQueue = false;
 
-    /* Local Device Music Playlist State */
-    let localSongs = [];
+    // Local music player state
+    let playlist = [];
     let currentSongIndex = -1;
-    let isMusicAutoNext = true;
-    const bgAudioEl = document.getElementById("bgAudioPlayer");
+    let autoNextSong = true;
 
-    bgAudioEl.addEventListener("play", function() {
-      updateMusicPlayButtons(true);
-    });
-
-    bgAudioEl.addEventListener("pause", function() {
-      updateMusicPlayButtons(false);
-    });
-
-    bgAudioEl.addEventListener("ended", function() {
-      if (isMusicAutoNext && localSongs.length > 0) {
-        playNextSong();
-      } else {
-        updateMusicPlayButtons(false);
+    // Guide state
+    const GUIDE_SLIDES = [
+      {
+        badge: "ကဏ္ဍ ၁ / ၃",
+        title: "မင်းအတွက်သာ — နှစ်ဦးတည်း စာပို့စနစ်",
+        subtitle: "အခန်း ၁ (proj1) မှတစ်ဆင့် ၁ နာရီပြည့်လျှင် အလိုလို ရှင်းလင်းပေးသော သီးသန့် စာပို့စနစ်",
+        items: [
+          { title: "စာပို့ / စာဖတ်ခြင်း", desc: "«ကျွန်တော်» သို့မဟုတ် «သူမ» ရွေးပြီး စာရိုက်ပို့နိုင်သည်။ လိုင်းခဏပျက်လျှင် Queue ထဲ သိမ်းပြီး ပြန်ရမှ အလိုလို ပို့ပေးသည်။" },
+          { title: "၁ နာရီ အော်တိုဖျက်စနစ်", desc: "ပို့ပြီး ၁ နာရီ ကျော်သွားသော စာနှင့် ဖိုင်များကို အလိုလို ဖျက်ပေးသည်။" }
+        ]
+      },
+      {
+        badge: "ကဏ္ဍ ၂ / ၃",
+        title: "ဖုန်းတွင်း သီချင်းဖွင့်စနစ် & Offline",
+        subtitle: "အင်တာနက်မရချိန်မှာပင် PIN Lock၊ UI နှင့် ဖုန်းထဲက သီချင်းများကို ဖွင့်သုံးနိုင်သည်",
+        items: [
+          { title: "Local Music Player", desc: "«🎵 သီချင်း» ခလုတ်မှတစ်ဆင့် ဖုန်း/စက်ထဲက သီချင်းများ ရွေးပြီး Mini Player ဖြင့် နောက်ခံဆက်ဖွင့်နိုင်သည်။" },
+          { title: "Offline Mode", desc: "Service Worker (`sw.js`) ကြောင့် လိုင်းပြတ်နေချိန် အက်ပ်မျက်နှာပြင် ဆက်ပွင့်နေမည်။" }
+        ]
+      },
+      {
+        badge: "ကဏ္ဍ ၃ / ၃",
+        title: "လုံခြုံရေးနှင့် မျက်နှာပြင် ချိန်ညှိမှု",
+        subtitle: "PIN Lock၊ Quick Hide၊ Dark Mode နှင့် စာလုံးအရွယ်အစား ချိန်ညှိနိုင်မှု",
+        items: [
+          { title: "PIN & Quick Hide", desc: "«Lock» ဖြင့် PIN ပြန်ခံနိုင်ပြီး «ဖျောက်» ဖြင့် မှတ်စုစာမျက်နှာသို့ ချက်ချင်း ပြောင်းနိုင်သည်။" },
+          { title: "စတေကာ / ပုံ / ဖိုင် / အသံ", desc: "အောက်ဘား မီနူးမှတစ်ဆင့် စတေကာ၊ ပုံ၊ စာရွက်စာတမ်းနှင့် အသံဖိုင်များ ပို့နိုင်သည်။" }
+        ]
       }
-    });
+    ];
+    let currentGuideSlide = 0;
+    let isNarratingGuide = false;
 
-    bgAudioEl.addEventListener("error", function() {
-      document.getElementById("musicStatusMsg").textContent =
-        "⚠️ ဤသီချင်းဖိုင်ကို ဖွင့်မရပါ။ အခြားသီချင်းတစ်ပုဒ် ပြန်ရွေးကြည့်ပါ။";
-      updateMusicPlayButtons(false);
-    });
+    function initApp() {
+      applySavedPreferences();
+      registerServiceWorker();
+      renderStickerDrawer();
+      setupAudioListeners();
+      initFirebase();
+      updateRouteBadge();
 
-    function triggerLocalSongsPicker() {
-      document.getElementById("localSongsPicker").value = "";
-      document.getElementById("localSongsPicker").click();
-    }
-
-    function handleLocalSongsSelected(event) {
-      const files = event.target.files;
-      if (!files || files.length === 0) return;
-
-      const startIndex = localSongs.length;
-      for (let i = 0; i < files.length; i++) {
-        const f = files[i];
-        const cleanName = f.name.replace(/\.[^/.]+$/, "");
-        const blobUrl = URL.createObjectURL(f);
-        localSongs.push({
-          title: cleanName || f.name,
-          sizeText: Math.max(1, Math.round(f.size / (1024 * 1024) * 10) / 10) + " MB",
-          url: blobUrl
-        });
-      }
-
-      document.getElementById("musicStatusMsg").textContent =
-        "သီချင်း " + files.length + " ပုဒ် ထည့်ပြီးပါပြီ (စုစုပေါင်း " + localSongs.length + " ပုဒ်)။";
-      renderMusicPlaylist();
-
-      if (currentSongIndex < 0 && localSongs.length > startIndex) {
-        playSongAtIndex(startIndex);
-      }
-    }
-
-    function clearLocalPlaylist() {
-      bgAudioEl.pause();
-      bgAudioEl.removeAttribute("src");
-      localSongs.forEach(function(s) {
-        if (s && s.url && s.url.indexOf("blob:") === 0) {
-          try { URL.revokeObjectURL(s.url); } catch (e) {}
+      document.getElementById("msgInput").addEventListener("keydown", (e) => {
+        if (e.key === "Enter" && !e.shiftKey) {
+          e.preventDefault();
+          sendMsg();
+        } else {
+          notifyTyping();
         }
       });
-      localSongs = [];
-      currentSongIndex = -1;
-      document.getElementById("musicNowTitle").textContent = "သီချင်း ရွေးချယ်ပါ";
-      document.getElementById("musicNowArtist").textContent = "“ဖုန်းထဲက သီချင်းရွေးမယ်” ခလုတ်ကို နှိပ်၍ ကိုယ့်ဖုန်းထဲက သီချင်းများ ရွေးထည့်ပါ";
-      document.getElementById("miniMusicBar").style.display = "none";
-      document.getElementById("musicStatusMsg").textContent = "သီချင်းစာရင်း ရှင်းလင်းပြီးပါပြီ။";
-      renderMusicPlaylist();
+
+      document.getElementById("pinInput").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          unlockApp();
+        }
+      });
+
+      window.addEventListener("online", () => {
+        updateRouteBadge();
+        flushQueuedMessages();
+      });
+
+      window.addEventListener("offline", () => {
+        updateRouteBadge();
+      });
+
+      setInterval(() => {
+        cleanupExpiredMessages();
+        flushQueuedMessages();
+      }, 30000);
     }
 
-    function updateMusicPlayButtons(isPlaying) {
-      const modalBtn = document.getElementById("musicPlayPauseBtn");
-      const miniBtn = document.getElementById("miniPlayPauseBtn");
-      if (modalBtn) modalBtn.textContent = isPlaying ? "⏸ ခဏရပ်" : "▶ ဖွင့်မည်";
-      if (miniBtn) miniBtn.textContent = isPlaying ? "⏸" : "▶";
+    function registerServiceWorker() {
+      if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.register("sw.js").catch(() => {});
+      }
     }
 
+    function applySavedPreferences() {
+      if (localStorage.getItem(THEME_KEY) === "dark") {
+        document.body.classList.add("dark-mode");
+      }
+      const savedFont = parseInt(localStorage.getItem(FONT_KEY) || "15", 10);
+      if (!Number.isNaN(savedFont)) {
+        document.documentElement.style.setProperty("--chat-font-size", `${savedFont}px`);
+      }
+      const savedRole = localStorage.getItem(ROLE_KEY);
+      if (savedRole) {
+        document.getElementById("userName").value = savedRole;
+      }
+      const savedBg = localStorage.getItem(BG_KEY);
+      if (savedBg) {
+        const msgBox = document.getElementById("messages");
+        msgBox.style.backgroundImage = `url("${savedBg}")`;
+        msgBox.classList.add("has-bg");
+      }
+    }
+
+    function initFirebase() {
+      if (!window.firebase || !firebaseConfig.apiKey || firebaseConfig.apiKey.startsWith("YOUR_")) {
+        setFeedback("⚠️ Firebase Config ကို index.html ထဲတွင် ဖြည့်သွင်းရန် လိုအပ်ပါသည်။");
+        updateRouteBadge(false);
+        return;
+      }
+
+      try {
+        if (!firebase.apps.length) {
+          firebase.initializeApp(firebaseConfig);
+        }
+        db = firebase.database();
+        const shard = localStorage.getItem(SHARD_KEY) || "proj1";
+        messagesRef = db.ref(`${shard}/messages`);
+        presenceRef = db.ref(`${shard}/presence`);
+        typingRef = db.ref(`${shard}/typing`);
+        pinRef = db.ref(`${shard}/pinned`);
+
+        const connectedRef = db.ref(".info/connected");
+        connectedRef.on("value", (snap) => {
+          isConnected = Boolean(snap.val());
+          updateRouteBadge(isConnected);
+          updatePresenceStatus();
+          if (isConnected) {
+            flushQueuedMessages();
+          }
+        });
+
+        setupMessageListeners();
+        setupPresenceAndTyping();
+        setupPinnedListener();
+      } catch (err) {
+        console.error("Firebase init error:", err);
+        setFeedback("❌ Firebase ချိတ်ဆက်မှု အမှား: " + (err.message || err));
+        updateRouteBadge(false);
+      }
+    }
+
+    function setupMessageListeners() {
+      if (!messagesRef) return;
+
+      messagesRef.on("child_added", (snap) => {
+        const val = snap.val();
+        if (!val) return;
+        const msg = { ...val, key: snap.key, id: val.id || snap.key };
+        if (isExpired(msg)) {
+          snap.ref.remove().catch(() => {});
+          return;
+        }
+        allMessagesMap.set(msg.id, msg);
+        reRenderAllMessages();
+        handleIncomingAlert(msg);
+      });
+
+      messagesRef.on("child_changed", (snap) => {
+        const val = snap.val();
+        if (!val) return;
+        const msg = { ...val, key: snap.key, id: val.id || snap.key };
+        if (isExpired(msg)) {
+          allMessagesMap.delete(msg.id);
+          snap.ref.remove().catch(() => {});
+        } else {
+          allMessagesMap.set(msg.id, msg);
+        }
+        reRenderAllMessages();
+      });
+
+      messagesRef.on("child_removed", (snap) => {
+        const key = snap.key;
+        for (const [id, m] of allMessagesMap.entries()) {
+          if (m.key === key || id === key) {
+            allMessagesMap.delete(id);
+            break;
+          }
+        }
+        reRenderAllMessages();
+      });
+    }
+
+    function setupPresenceAndTyping() {
+      if (!presenceRef || !typingRef) return;
+
+      presenceRef.on("value", (snap) => {
+        const data = snap.val() || {};
+        const currentUser = getCurrentUser();
+        const partner = currentUser === "ကျွန်တော်" ? "သူမ" : "ကျွန်တော်";
+        const partnerData = data[partner];
+        const statusEl = document.getElementById("partnerStatus");
+
+        if (partnerData && partnerData.online) {
+          statusEl.textContent = `🟢 ${partner} အွန်လိုင်းရှိနေသည်`;
+          statusEl.classList.remove("partner-offline");
+        } else {
+          const lastSeen = partnerData && partnerData.lastSeen ? formatTime(partnerData.lastSeen) : "";
+          statusEl.textContent = lastSeen
+            ? `⚪ ${partner} အော့ဖ်လိုင်း (${lastSeen})`
+            : `⚪ ${partner} အော့ဖ်လိုင်း`;
+          statusEl.classList.add("partner-offline");
+        }
+      });
+
+      typingRef.on("value", (snap) => {
+        const data = snap.val() || {};
+        const currentUser = getCurrentUser();
+        const typingBar = document.getElementById("typingStatus");
+        const typers = Object.entries(data)
+          .filter(([user, info]) => user !== currentUser && info && info.typing && (Date.now() - (info.at || 0) < 5000))
+          .map(([user]) => user);
+
+        if (typers.length > 0) {
+          typingBar.innerHTML = `<span class="typing-pill">✍️ ${typers.join(", ")} စာရိုက်နေသည်...</span>`;
+        } else {
+          typingBar.innerHTML = "";
+        }
+      });
+    }
+
+    function setupPinnedListener() {
+      if (!pinRef) return;
+      pinRef.on("value", (snap) => {
+        const val = snap.val();
+        const bar = document.getElementById("pinnedBar");
+        const textEl = document.getElementById("pinnedText");
+        if (val && val.msgId && val.preview) {
+          pinnedMsgId = val.msgId;
+          textEl.textContent = `📌 ${val.preview}`;
+          bar.style.display = "flex";
+        } else {
+          pinnedMsgId = null;
+          bar.style.display = "none";
+        }
+      });
+    }
+
+    function updatePresenceStatus() {
+      if (!presenceRef) return;
+      const user = getCurrentUser();
+      const userRef = presenceRef.child(user);
+      if (isConnected && isUnlocked) {
+        userRef.set({ online: true, lastSeen: Date.now() }).catch(() => {});
+        userRef.onDisconnect().set({ online: false, lastSeen: Date.now() }).catch(() => {});
+      }
+    }
+
+    function notifyTyping() {
+      if (!typingRef || !isConnected) return;
+      const user = getCurrentUser();
+      typingRef.child(user).set({ typing: true, at: Date.now() }).catch(() => {});
+      clearTimeout(typingTimeout);
+      typingTimeout = setTimeout(() => {
+        typingRef.child(user).set({ typing: false, at: Date.now() }).catch(() => {});
+      }, 2500);
+    }
+
+    function updateRouteBadge(connected = isConnected) {
+      const badge = document.getElementById("autoRouteStatus");
+      const shard = localStorage.getItem(SHARD_KEY) || "proj1";
+      const roomLabel = shard === "proj1" ? "အခန်း ၁" : shard;
+
+      badge.classList.remove("connected", "disconnected");
+      if (!navigator.onLine) {
+        badge.textContent = `🔴 ${roomLabel} အင်တာနက်မရှိပါ (Offline)`;
+        badge.classList.add("disconnected");
+      } else if (connected) {
+        badge.textContent = `🟢 ${roomLabel} ချိတ်ဆက်ပြီး`;
+        badge.classList.add("connected");
+      } else {
+        badge.textContent = `🔴 ${roomLabel} ပြတ်တောက်နေသည်`;
+        badge.classList.add("disconnected");
+      }
+    }
+
+    function getCurrentUser() {
+      return document.getElementById("userName").value || "ကျွန်တော်";
+    }
+
+    function onUserChange() {
+      localStorage.setItem(ROLE_KEY, getCurrentUser());
+      updatePresenceStatus();
+      reRenderAllMessages();
+    }
+
+    function setFeedback(text) {
+      document.getElementById("sendFeedback").textContent = text || "";
+    }
+
+    function isExpired(msg) {
+      if (!msg || !msg.timestamp) return false;
+      return (Date.now() - msg.timestamp) >= ONE_HOUR_MS;
+    }
+
+    function createMessagePayload(type, content, extra = {}) {
+      const sender = getCurrentUser();
+      const now = Date.now();
+      return {
+        id: `msg_${now}_${Math.random().toString(36).slice(2, 8)}`,
+        sender,
+        type,
+        text: type === "text" ? content : "",
+        sticker: type === "sticker" ? extra.sticker : "",
+        stickerLabel: type === "sticker" ? extra.stickerLabel : "",
+        imageData: type === "image" ? extra.imageData : "",
+        audioData: type === "audio" ? extra.audioData : "",
+        fileData: type === "file" ? extra.fileData : "",
+        fileName: type === "file" ? extra.fileName : "",
+        fileSize: type === "file" ? extra.fileSize : "",
+        replyTo: replyTarget ? { ...replyTarget } : null,
+        reactions: {},
+        seen: false,
+        timestamp: now
+      };
+    }
+
+    async function sendMsg() {
+      const input = document.getElementById("msgInput");
+      const text = input.value.trim();
+      if (!text) return;
+
+      const payload = createMessagePayload("text", text);
+      input.value = "";
+      clearReplyTarget();
+      await dispatchMessage(payload);
+    }
+
+    async function sendSticker(stickerObj) {
+      const payload = createMessagePayload("sticker", "", {
+        sticker: stickerObj.emoji,
+        stickerLabel: stickerObj.label
+      });
+      document.getElementById("stickerDrawer").style.display = "none";
+      await dispatchMessage(payload);
+    }
+
+    async function dispatchMessage(payload) {
+      allMessagesMap.set(payload.id, { ...payload, pending: !isConnected });
+      reRenderAllMessages();
+
+      if (messagesRef && isConnected && navigator.onLine) {
+        try {
+          await messagesRef.child(payload.id).set(payload);
+          const item = allMessagesMap.get(payload.id);
+          if (item) {
+            item.pending = false;
+            allMessagesMap.set(payload.id, item);
+            reRenderAllMessages();
+          }
+          setFeedback("✅ စာပို့ပြီးပါပြီ");
+          return;
+        } catch (err) {
+          console.error("Send error:", err);
+        }
+      }
+
+      enqueueMessage(payload);
+      setFeedback("⏳ ချိတ်ဆက်မှု နှောင့်နှေးနေသဖြင့် Queue ထဲ သိမ်းထားသည် (လိုင်းရလျှင် ပို့ပေးမည်)");
+    }
+
+    function enqueueMessage(payload) {
+      const queue = getQueue();
+      if (!queue.some((q) => q.id === payload.id)) {
+        queue.push(payload);
+        localStorage.setItem(QUEUE_KEY, JSON.stringify(queue));
+      }
+    }
+
+    function getQueue() {
+      try {
+        return JSON.parse(localStorage.getItem(QUEUE_KEY) || "[]");
+      } catch {
+        return [];
+      }
+    }
+
+    async function flushQueuedMessages() {
+      if (isFlushingQueue || !messagesRef || !isConnected || !navigator.onLine) return;
+      const queue = getQueue();
+      if (queue.length === 0) return;
+
+      isFlushingQueue = true;
+      const remaining = [];
+
+      for (const item of queue) {
+        if (isExpired(item)) continue;
+        try {
+          await messagesRef.child(item.id).set(item);
+          const existing = allMessagesMap.get(item.id);
+          if (existing) {
+            existing.pending = false;
+            allMessagesMap.set(item.id, existing);
+          }
+        } catch {
+          remaining.push(item);
+        }
+      }
+
+      localStorage.setItem(QUEUE_KEY, JSON.stringify(remaining));
+      isFlushingQueue = false;
+      reRenderAllMessages();
+      if (remaining.length === 0) {
+        setFeedback("✅ သိမ်းထားသော စာများ အားလုံး ပို့ပြီးပါပြီ");
+      }
+    }
+
+    function cleanupExpiredMessages() {
+      let changed = false;
+      for (const [id, msg] of allMessagesMap.entries()) {
+        if (isExpired(msg)) {
+          allMessagesMap.delete(id);
+          changed = true;
+          if (messagesRef && msg.key) {
+            messagesRef.child(msg.key).remove().catch(() => {});
+          }
+        }
+      }
+      if (changed) {
+        reRenderAllMessages();
+      }
+    }
+
+    function reRenderAllMessages() {
+      const container = document.getElementById("messages");
+      const query = (document.getElementById("searchInput").value || "").trim().toLowerCase();
+      const currentUser = getCurrentUser();
+
+      const items = Array.from(allMessagesMap.values())
+        .filter((m) => !isExpired(m))
+        .sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0))
+        .filter((m) => {
+          if (!query) return true;
+          const hay = `${m.text || ""} ${m.stickerLabel || ""} ${m.fileName || ""} ${m.sender || ""}`.toLowerCase();
+          return hay.includes(query);
+        });
+
+      container.innerHTML = "";
+
+      for (const msg of items) {
+        const isMine = msg.sender === currentUser;
+        if (!isMine && !msg.seen && messagesRef && msg.key && isUnlocked) {
+          messagesRef.child(msg.key).child("seen").set(true).catch(() => {});
+        }
+
+        const bubble = document.createElement("div");
+        bubble.className = `msg ${isMine ? "msg-mine" : "msg-other"}`;
+        bubble.dataset.msgId = msg.id;
+
+        if (msg.replyTo) {
+          const quote = document.createElement("div");
+          quote.className = "reply-quote";
+          quote.textContent = `↩ ${msg.replyTo.sender}: ${msg.replyTo.preview}`;
+          bubble.appendChild(quote);
+        }
+
+        const meta = document.createElement("div");
+        meta.className = "msg-meta";
+
+        const senderSpan = document.createElement("span");
+        senderSpan.textContent = msg.sender || "အမည်မသိ";
+        meta.appendChild(senderSpan);
+
+        const actions = document.createElement("div");
+        actions.className = "msg-actions-inline";
+
+        const replyBtn = document.createElement("button");
+        replyBtn.className = "msg-mini-btn";
+        replyBtn.textContent = "ပြန်ဖြေ";
+        replyBtn.onclick = (e) => {
+          e.stopPropagation();
+          setReplyTarget(msg);
+        };
+        actions.appendChild(replyBtn);
+
+        const pinBtn = document.createElement("button");
+        pinBtn.className = "msg-mini-btn";
+        pinBtn.textContent = "Pin";
+        pinBtn.onclick = (e) => {
+          e.stopPropagation();
+          pinMessage(msg);
+        };
+        actions.appendChild(pinBtn);
+
+        const reactBtn = document.createElement("button");
+        reactBtn.className = "msg-mini-btn";
+        reactBtn.textContent = "❤️";
+        reactBtn.onclick = (e) => {
+          e.stopPropagation();
+          toggleReaction(msg, "❤️");
+        };
+        actions.appendChild(reactBtn);
+
+        const delBtn = document.createElement("button");
+        delBtn.className = "msg-mini-btn";
+        delBtn.textContent = "ဖျက်";
+        delBtn.onclick = (e) => {
+          e.stopPropagation();
+          deleteSingleMessage(msg);
+        };
+        actions.appendChild(delBtn);
+
+        meta.appendChild(actions);
+        bubble.appendChild(meta);
+
+        if (msg.type === "sticker") {
+          const st = document.createElement("div");
+          st.className = "sticker-bubble";
+          st.textContent = msg.sticker;
+          bubble.appendChild(st);
+          if (msg.stickerLabel) {
+            const cap = document.createElement("div");
+            cap.className = "sticker-caption";
+            cap.textContent = msg.stickerLabel;
+            bubble.appendChild(cap);
+          }
+        } else if (msg.type === "image" && msg.imageData) {
+          const img = document.createElement("img");
+          img.className = "msg-image";
+          img.src = msg.imageData;
+          img.alt = "ပုံ";
+          bubble.appendChild(img);
+        } else if (msg.type === "audio" && msg.audioData) {
+          const aud = document.createElement("audio");
+          aud.className = "msg-audio";
+          aud.controls = true;
+          aud.src = msg.audioData;
+          bubble.appendChild(aud);
+        } else if (msg.type === "file" && msg.fileData) {
+          const card = document.createElement("div");
+          card.className = "file-card";
+          const info = document.createElement("div");
+          info.className = "file-info";
+          const fname = document.createElement("span");
+          fname.className = "file-name";
+          fname.textContent = msg.fileName || "ဖိုင်";
+          const fsize = document.createElement("span");
+          fsize.className = "file-size";
+          fsize.textContent = msg.fileSize || "";
+          info.appendChild(fname);
+          info.appendChild(fsize);
+
+          const dlBtn = document.createElement("button");
+          dlBtn.className = "file-dl-btn";
+          dlBtn.textContent = "ဒေါင်းလုဒ်";
+          dlBtn.onclick = () => downloadBase64File(msg.fileData, msg.fileName || "file");
+
+          card.appendChild(info);
+          card.appendChild(dlBtn);
+          bubble.appendChild(card);
+        } else {
+          const body = document.createElement("div");
+          body.textContent = msg.text || "";
+          bubble.appendChild(body);
+        }
+
+        if (msg.reactions && Object.keys(msg.reactions).length > 0) {
+          const rRow = document.createElement("div");
+          rRow.className = "reactions-row";
+          for (const [emoji, users] of Object.entries(msg.reactions)) {
+            const count = Array.isArray(users) ? users.length : Object.keys(users || {}).length;
+            if (count > 0) {
+              const pill = document.createElement("span");
+              pill.className = "react-pill";
+              pill.textContent = `${emoji} ${count}`;
+              rRow.appendChild(pill);
+            }
+          }
+          bubble.appendChild(rRow);
+        }
+
+        const footer = document.createElement("div");
+        footer.className = "msg-footer";
+        const timeStr = formatTime(msg.timestamp);
+        const statusText = msg.pending
+          ? "⏳ ပို့နေဆဲ..."
+          : isMine
+            ? (msg.seen ? "✓✓ ဖတ်ပြီး" : "✓ ပို့ပြီး")
+            : "";
+        footer.innerHTML = `<span>${timeStr}</span><span>${statusText}</span>`;
+        bubble.appendChild(footer);
+
+        container.appendChild(bubble);
+      }
+
+      container.scrollTop = container.scrollHeight;
+    }
+
+    function formatTime(ts) {
+      if (!ts) return "";
+      const d = new Date(ts);
+      return d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    }
+
+    function handleIncomingAlert(msg) {
+      const currentUser = getCurrentUser();
+      if (msg.sender === currentUser) return;
+      if (!isUnlocked) {
+        const badge = document.getElementById("lockNewMsgBadge");
+        badge.textContent = `📩 ${msg.sender} ထံမှ စာအသစ် ရောက်နေသည်`;
+        badge.style.display = "inline-block";
+      } else if (document.hidden) {
+        document.getElementById("newMsgBanner").style.display = "block";
+      }
+    }
+
+    function dismissNewAlert() {
+      document.getElementById("newMsgBanner").style.display = "none";
+    }
+
+    function setReplyTarget(msg) {
+      const preview = msg.type === "sticker"
+        ? `${msg.sticker} ${msg.stickerLabel || ""}`
+        : msg.type === "image"
+          ? "🖼 ဓာတ်ပုံ"
+          : msg.type === "audio"
+            ? "🎤 အသံဖိုင်"
+            : msg.type === "file"
+              ? `📎 ${msg.fileName || "ဖိုင်"}`
+              : (msg.text || "").slice(0, 50);
+
+      replyTarget = { id: msg.id, sender: msg.sender, preview };
+      document.getElementById("replyPreviewText").textContent = `↩ ${msg.sender}: ${preview}`;
+      document.getElementById("replyPreviewBar").style.display = "flex";
+      document.getElementById("msgInput").focus();
+    }
+
+    function clearReplyTarget() {
+      replyTarget = null;
+      document.getElementById("replyPreviewBar").style.display = "none";
+    }
+
+    function pinMessage(msg) {
+      if (!pinRef) return;
+      const preview = msg.text || msg.sticker || msg.fileName || "မီဒီယာ";
+      pinRef.set({ msgId: msg.id, preview: `${msg.sender}: ${preview.slice(0, 60)}` }).catch(() => {});
+    }
+
+    function unpinMessage() {
+      if (!pinRef) return;
+      pinRef.remove().catch(() => {});
+    }
+
+    function scrollToPinnedMessage() {
+      if (!pinnedMsgId) return;
+      const el = document.querySelector(`[data-msg-id="${pinnedMsgId}"]`);
+      if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+
+    function toggleReaction(msg, emoji) {
+      if (!messagesRef || !msg.key) return;
+      const user = getCurrentUser();
+      const rxRef = messagesRef.child(msg.key).child("reactions").child(emoji);
+      rxRef.transaction((current) => {
+        const list = Array.isArray(current) ? [...current] : [];
+        const idx = list.indexOf(user);
+        if (idx >= 0) list.splice(idx, 1);
+        else list.push(user);
+        return list.length > 0 ? list : null;
+      }).catch(() => {});
+    }
+
+    function deleteSingleMessage(msg) {
+      allMessagesMap.delete(msg.id);
+      reRenderAllMessages();
+      if (messagesRef && msg.key) {
+        messagesRef.child(msg.key).remove().catch(() => {});
+      }
+    }
+
+    function deleteReadMessages() {
+      const currentUser = getCurrentUser();
+      for (const [id, msg] of allMessagesMap.entries()) {
+        if (msg.sender === currentUser && msg.seen) {
+          allMessagesMap.delete(id);
+          if (messagesRef && msg.key) {
+            messagesRef.child(msg.key).remove().catch(() => {});
+          }
+        }
+      }
+      reRenderAllMessages();
+    }
+
+    function clearAllMessages() {
+      if (!confirm("စာများအားလုံးကို ရှင်းလင်းမှာ သေချာပါသလား?")) return;
+      allMessagesMap.clear();
+      reRenderAllMessages();
+      if (messagesRef) {
+        messagesRef.remove().catch(() => {});
+      }
+    }
+
+    function renderStickerDrawer() {
+      const drawer = document.getElementById("stickerDrawer");
+      drawer.innerHTML = "";
+      for (const st of STICKERS) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "sticker-item-btn";
+        btn.innerHTML = `<span class="sticker-item-emoji">${st.emoji}</span><span class="sticker-item-label">${st.label}</span>`;
+        btn.onclick = () => sendSticker(st);
+        drawer.appendChild(btn);
+      }
+    }
+
+    function toggleStickerDrawer() {
+      const drawer = document.getElementById("stickerDrawer");
+      drawer.style.display = drawer.style.display === "grid" ? "none" : "grid";
+    }
+
+    function triggerPhotoPicker() {
+      document.getElementById("photoFileInput").click();
+    }
+
+    function handlePhotoFileSelected(event) {
+      const file = event.target.files[0];
+      event.target.value = "";
+      if (!file) return;
+      if (file.size > 2 * 1024 * 1024) {
+        setFeedback("⚠️ ပုံအရွယ်အစား 2MB ထက် မကျော်သင့်ပါ။");
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = async () => {
+        const payload = createMessagePayload("image", "", { imageData: reader.result });
+        await dispatchMessage(payload);
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function triggerDocFilePicker() {
+      document.getElementById("docFileInput").click();
+    }
+
+    function handleDocFileSelected(event) {
+      const file = event.target.files[0];
+      event.target.value = "";
+      if (!file) return;
+      if (file.size > 2 * 1024 * 1024) {
+        setFeedback("⚠️ ဖိုင်အရွယ်အစား 2MB ထက် မကျော်သင့်ပါ။");
+        return;
+      }
+      const sizeText = `${(file.size / 1024).toFixed(1)} KB`;
+      const reader = new FileReader();
+      reader.onload = async () => {
+        const payload = createMessagePayload("file", "", {
+          fileData: reader.result,
+          fileName: file.name,
+          fileSize: sizeText
+        });
+        await dispatchMessage(payload);
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function downloadBase64File(dataUrl, fileName) {
+      const a = document.createElement("a");
+      a.href = dataUrl;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    }
+
+    async function toggleVoiceRecording() {
+      const btn = document.getElementById("voiceBtn");
+      if (!isRecording) {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          setFeedback("⚠️ ဤ Browser တွင် အသံဖမ်းစနစ် မရရှိနိုင်ပါ။");
+          return;
+        }
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          audioChunks = [];
+          mediaRecorder = new MediaRecorder(stream);
+          mediaRecorder.ondataavailable = (e) => {
+            if (e.data.size > 0) audioChunks.push(e.data);
+          };
+          mediaRecorder.onstop = () => {
+            stream.getTracks().forEach((t) => t.stop());
+            const blob = new Blob(audioChunks, { type: "audio/webm" });
+            const reader = new FileReader();
+            reader.onload = async () => {
+              const payload = createMessagePayload("audio", "", { audioData: reader.result });
+              await dispatchMessage(payload);
+            };
+            reader.readAsDataURL(blob);
+          };
+          mediaRecorder.start();
+          isRecording = true;
+          btn.textContent = "⏹ ရပ်မယ်";
+          btn.classList.add("recording");
+          setFeedback("🎙 အသံဖမ်းနေသည်...");
+        } catch {
+          setFeedback("⚠️ Microphone ခွင့်ပြုချက် လိုအပ်ပါသည်။");
+        }
+      } else if (mediaRecorder) {
+        mediaRecorder.stop();
+        isRecording = false;
+        btn.textContent = "🎤 အသံ";
+        btn.classList.remove("recording");
+      }
+    }
+
+    // Background & UI helpers
+    function triggerBgPicker() {
+      document.getElementById("bgFileInput").click();
+    }
+
+    function handleBgFileSelected(event) {
+      const file = event.target.files[0];
+      event.target.value = "";
+      if (!file || file.size > 2 * 1024 * 1024) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const msgBox = document.getElementById("messages");
+        msgBox.style.backgroundImage = `url("${reader.result}")`;
+        msgBox.classList.add("has-bg");
+        try { localStorage.setItem(BG_KEY, reader.result); } catch {}
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function changeFontSize(delta) {
+      const current = parseInt(getComputedStyle(document.documentElement).getPropertyValue("--chat-font-size"), 10) || 15;
+      const next = Math.min(24, Math.max(12, current + delta));
+      document.documentElement.style.setProperty("--chat-font-size", `${next}px`);
+      localStorage.setItem(FONT_KEY, String(next));
+    }
+
+    function resetFontSize() {
+      document.documentElement.style.setProperty("--chat-font-size", "15px");
+      localStorage.setItem(FONT_KEY, "15");
+    }
+
+    function toggleDarkMode() {
+      document.body.classList.toggle("dark-mode");
+      localStorage.setItem(THEME_KEY, document.body.classList.contains("dark-mode") ? "dark" : "light");
+    }
+
+    function unlockApp() {
+      const entered = document.getElementById("pinInput").value.trim();
+      if (entered === APP_PIN) {
+        isUnlocked = true;
+        document.getElementById("pinScreen").style.display = "none";
+        document.getElementById("lockNewMsgBadge").style.display = "none";
+        document.getElementById("mainApp").style.display = "flex";
+        document.getElementById("pinError").textContent = "";
+        updatePresenceStatus();
+        reRenderAllMessages();
+        flushQueuedMessages();
+
+        if (!localStorage.getItem(GUIDE_SEEN_KEY)) {
+          localStorage.setItem(GUIDE_SEEN_KEY, "1");
+          openUserGuide(0);
+        }
+      } else {
+        document.getElementById("pinError").textContent = "PIN နံပါတ် မှားယွင်းနေပါသည်။";
+      }
+    }
+
+    function lockApp() {
+      isUnlocked = false;
+      document.getElementById("pinInput").value = "";
+      document.getElementById("mainApp").style.display = "none";
+      document.getElementById("pinScreen").style.display = "flex";
+    }
+
+    function activateQuickHide() {
+      document.getElementById("quickHideScreen").style.display = "flex";
+    }
+
+    function restoreFromQuickHide() {
+      document.getElementById("quickHideScreen").style.display = "none";
+    }
+
+    // Local Music Player functions
     function openMusicModal() {
-      renderMusicPlaylist();
       document.getElementById("musicModal").style.display = "flex";
-      resetAutoLockTimer();
+      renderMusicPlaylist();
     }
 
     function closeMusicModal() {
       document.getElementById("musicModal").style.display = "none";
-      if (currentSongIndex >= 0 && localSongs[currentSongIndex]) {
-        document.getElementById("miniMusicBar").style.display = "flex";
-      }
-      resetAutoLockTimer();
     }
 
-    function stopAndCloseMusic() {
-      bgAudioEl.pause();
-      bgAudioEl.currentTime = 0;
+    function triggerLocalSongsPicker() {
+      document.getElementById("localSongsPicker").click();
+    }
+
+    function handleLocalSongsSelected(event) {
+      const files = Array.from(event.target.files || []);
+      event.target.value = "";
+      if (files.length === 0) return;
+
+      for (const f of files) {
+        playlist.push({
+          title: f.name.replace(/\.[^/.]+$/, ""),
+          artist: "ဖုန်းတွင်း သီချင်း",
+          url: URL.createObjectURL(f)
+        });
+      }
+
+      if (currentSongIndex === -1 && playlist.length > 0) {
+        playSongAt(0);
+      } else {
+        renderMusicPlaylist();
+      }
+      document.getElementById("musicStatusMsg").textContent = `✅ သီချင်း ${files.length} ပုဒ် ထည့်ပြီးပါပြီ။`;
+    }
+
+    function clearLocalPlaylist() {
+      const audio = document.getElementById("bgAudioPlayer");
+      audio.pause();
+      audio.removeAttribute("src");
+      playlist = [];
       currentSongIndex = -1;
+      document.getElementById("musicNowTitle").textContent = "သီချင်း ရွေးချယ်ပါ";
+      document.getElementById("musicNowArtist").textContent = "“ဖုန်းထဲက သီချင်းရွေးမယ်” ခလုတ်ကို နှိပ်ပါ";
       document.getElementById("miniMusicBar").style.display = "none";
       renderMusicPlaylist();
     }
 
-    function toggleMusicAutoNext() {
-      isMusicAutoNext = !isMusicAutoNext;
-      const btn = document.getElementById("musicLoopBtn");
-      if (isMusicAutoNext) {
-        btn.classList.add("active-mode");
-        btn.textContent = "🔁 ဆက်တိုက်";
-      } else {
-        btn.classList.remove("active-mode");
-        btn.textContent = "🔂 တစ်ပုဒ်တည်း";
-      }
-    }
-
-    function playSongAtIndex(idx) {
-      if (idx < 0 || idx >= localSongs.length) return;
+    function playSongAt(idx) {
+      if (idx < 0 || idx >= playlist.length) return;
       currentSongIndex = idx;
-      const song = localSongs[idx];
-      document.getElementById("musicNowTitle").textContent = song.title;
-      document.getElementById("musicNowArtist").textContent = "ဖုန်း/စက်တွင်း သီချင်း • " + (song.sizeText || "");
-      document.getElementById("miniMusicTitle").textContent = "🎵 " + song.title;
-      document.getElementById("musicStatusMsg").textContent = "ဖွင့်နေသည်: " + song.title;
+      const song = playlist[idx];
+      const audio = document.getElementById("bgAudioPlayer");
+      audio.src = song.url;
+      audio.play().catch(() => {});
 
-      bgAudioEl.src = song.url;
-      bgAudioEl.play().catch(function() {
-        document.getElementById("musicStatusMsg").textContent =
-          "▶ ခလုတ်ကို နှိပ်၍ စတင်ဖွင့်ပါ။";
-      });
+      document.getElementById("musicNowTitle").textContent = song.title;
+      document.getElementById("musicNowArtist").textContent = song.artist;
+      document.getElementById("miniMusicTitle").textContent = `🎵 ${song.title}`;
+      document.getElementById("miniMusicBar").style.display = "flex";
+      updatePlayButtons(true);
       renderMusicPlaylist();
     }
 
     function togglePlayPauseSong() {
-      if (localSongs.length === 0) {
-        triggerLocalSongsPicker();
+      const audio = document.getElementById("bgAudioPlayer");
+      if (!audio.src && playlist.length > 0) {
+        playSongAt(currentSongIndex >= 0 ? currentSongIndex : 0);
         return;
       }
-      if (currentSongIndex < 0) {
-        playSongAtIndex(0);
-        return;
-      }
-      if (bgAudioEl.paused) {
-        bgAudioEl.play().catch(function() {});
+      if (!audio.src) return;
+      if (audio.paused) {
+        audio.play().catch(() => {});
+        updatePlayButtons(true);
       } else {
-        bgAudioEl.pause();
+        audio.pause();
+        updatePlayButtons(false);
       }
-    }
-
-    function playNextSong() {
-      if (localSongs.length === 0) return;
-      const nextIdx = (currentSongIndex + 1) % localSongs.length;
-      playSongAtIndex(nextIdx);
     }
 
     function playPrevSong() {
-      if (localSongs.length === 0) return;
-      const prevIdx = currentSongIndex <= 0 ? localSongs.length - 1 : currentSongIndex - 1;
-      playSongAtIndex(prevIdx);
+      if (playlist.length === 0) return;
+      const prev = currentSongIndex > 0 ? currentSongIndex - 1 : playlist.length - 1;
+      playSongAt(prev);
+    }
+
+    function playNextSong() {
+      if (playlist.length === 0) return;
+      const next = currentSongIndex < playlist.length - 1 ? currentSongIndex + 1 : 0;
+      playSongAt(next);
+    }
+
+    function toggleMusicAutoNext() {
+      autoNextSong = !autoNextSong;
+      const btn = document.getElementById("musicLoopBtn");
+      btn.classList.toggle("active-mode", autoNextSong);
+    }
+
+    function stopAndCloseMusic() {
+      const audio = document.getElementById("bgAudioPlayer");
+      audio.pause();
+      document.getElementById("miniMusicBar").style.display = "none";
+      updatePlayButtons(false);
+    }
+
+    function updatePlayButtons(playing) {
+      document.getElementById("musicPlayPauseBtn").textContent = playing ? "⏸ ရပ်မယ်" : "▶ ဖွင့်မယ်";
+      document.getElementById("miniPlayPauseBtn").textContent = playing ? "⏸" : "▶";
+    }
+
+    function setupAudioListeners() {
+      const audio = document.getElementById("bgAudioPlayer");
+      audio.addEventListener("play", () => updatePlayButtons(true));
+      audio.addEventListener("pause", () => updatePlayButtons(false));
+      audio.addEventListener("ended", () => {
+        if (autoNextSong && playlist.length > 0) {
+          playNextSong();
+        } else {
+          updatePlayButtons(false);
+        }
+      });
     }
 
     function renderMusicPlaylist() {
@@ -1566,1250 +2316,123 @@
       const q = (document.getElementById("musicSearchInput").value || "").trim().toLowerCase();
       listEl.innerHTML = "";
 
-      if (localSongs.length === 0) {
-        const emptyDiv = document.createElement("div");
-        emptyDiv.style.padding = "16px 10px";
-        emptyDiv.style.textAlign = "center";
-        emptyDiv.style.fontSize = "12px";
-        emptyDiv.style.opacity = "0.75";
-        emptyDiv.textContent = "သီချင်း မရွေးရသေးပါ။ အပေါ်က “ဖုန်းထဲက သီချင်းရွေးမယ်” ကို နှိပ်ပြီး ရွေးထည့်ပါ။";
-        listEl.appendChild(emptyDiv);
+      const filtered = playlist
+        .map((song, idx) => ({ song, idx }))
+        .filter(({ song }) => !q || song.title.toLowerCase().includes(q));
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div style="padding:12px;text-align:center;font-size:12px;color:var(--text-muted);">သီချင်းစာရင်း မရှိသေးပါ</div>`;
         return;
       }
 
-      localSongs.forEach(function(song, index) {
-        const matchTitle = song.title.toLowerCase().indexOf(q) !== -1;
-        if (q && !matchTitle) return;
-
+      for (const { song, idx } of filtered) {
         const row = document.createElement("div");
-        row.className = "song-row" + (index === currentSongIndex ? " playing" : "");
-        row.onclick = function() {
-          playSongAtIndex(index);
-        };
-
-        const info = document.createElement("div");
-        info.className = "song-row-info";
-        const t = document.createElement("div");
-        t.className = "song-row-title";
-        t.textContent = (index + 1) + ". " + song.title;
-        const a = document.createElement("div");
-        a.className = "song-row-artist";
-        a.textContent = song.sizeText || "";
-        info.appendChild(t);
-        info.appendChild(a);
-
-        const badge = document.createElement("span");
-        badge.className = "song-row-badge";
-        badge.textContent = index === currentSongIndex ? "🔊 ဖွင့်နေသည်" : "▶";
-
-        row.appendChild(info);
-        row.appendChild(badge);
+        row.className = `song-row ${idx === currentSongIndex ? "playing" : ""}`;
+        row.onclick = () => playSongAt(idx);
+        row.innerHTML = `
+          <div class="song-row-info">
+            <div class="song-row-title">${escapeHtml(song.title)}</div>
+            <div class="song-row-artist">${escapeHtml(song.artist)}</div>
+          </div>
+          <div class="song-row-badge">${idx === currentSongIndex ? "▶ ဖွင့်နေသည်" : "ဖွင့်မယ်"}</div>
+        `;
         listEl.appendChild(row);
-      });
-    }
-
-    (function initStickerDrawer() {
-      const drawer = document.getElementById("stickerDrawer");
-      EMOJI_STICKERS.forEach(function(item) {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "sticker-item-btn";
-        btn.innerHTML = '<span class="sticker-item-emoji">' + item.emoji + '</span><span class="sticker-item-label">' + item.label + '</span>';
-        btn.onclick = function() {
-          sendSticker(item.emoji, item.label);
-        };
-        drawer.appendChild(btn);
-      });
-    })();
-
-    function toggleStickerDrawer() {
-      const drawer = document.getElementById("stickerDrawer");
-      drawer.style.display = drawer.style.display === "grid" ? "none" : "grid";
-      resetAutoLockTimer();
-    }
-
-    function stopGuideNarration() {
-      isGuideSpeaking = false;
-      const btn = document.getElementById("guideVoiceBtn");
-      if (btn) {
-        btn.classList.remove("speaking");
-        btn.textContent = "🔊 နားထောင်မယ်";
-      }
-      if ("speechSynthesis" in window) {
-        try {
-          window.speechSynthesis.cancel();
-        } catch (e) {}
       }
     }
 
-    function toggleGuideNarration() {
-      const statusEl = document.getElementById("guideVoiceStatus");
-      if (isGuideSpeaking) {
-        stopGuideNarration();
-        statusEl.textContent = "အသံဖတ်ပြမှုကို ရပ်လိုက်ပါပြီ။";
-        return;
-      }
-
-      if (!("speechSynthesis" in window) || typeof SpeechSynthesisUtterance === "undefined") {
-        statusEl.textContent = "ဤ Browser တွင် အသံဖတ်ပြစနစ် မပါရှိပါ။ စာဖြင့် ဖတ်ရှုနိုင်ပါသည်။";
-        return;
-      }
-
-      const slide = GUIDE_SLIDES[currentGuideSlide];
-      const parts = [slide.title, slide.subtitle];
-      slide.items.forEach(function(it) {
-        parts.push(it.head + "။ " + it.desc);
-      });
-      const fullSpeechText = parts.join(" ");
-
-      try {
-        window.speechSynthesis.cancel();
-        const utter = new SpeechSynthesisUtterance(fullSpeechText);
-        const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
-        const myVoice = voices.find(function(v) {
-          return v && v.lang && v.lang.toLowerCase().indexOf("my") === 0;
-        });
-        if (myVoice) {
-          utter.voice = myVoice;
-          utter.lang = myVoice.lang;
-        } else {
-          utter.lang = "my-MM";
-        }
-        utter.rate = 0.95;
-
-        utter.onstart = function() {
-          isGuideSpeaking = true;
-          const btn = document.getElementById("guideVoiceBtn");
-          btn.classList.add("speaking");
-          btn.textContent = "⏹ ရပ်မယ်";
-          statusEl.textContent = myVoice ? "🔊 ဤကဏ္ဍကို မြန်မာအသံဖြင့် ဖတ်ပြနေပါသည်..." : "🔊 ဤကဏ္ဍကို အသံဖြင့် ဖတ်ပြနေပါသည်...";
-        };
-
-        utter.onend = function() {
-          stopGuideNarration();
-          statusEl.textContent = "ဤကဏ္ဍ ဖတ်ပြပြီးပါပြီ။";
-        };
-
-        utter.onerror = function() {
-          stopGuideNarration();
-          statusEl.textContent = "ဤစက်တွင် မြန်မာအသံ ထည့်သွင်းထားခြင်း မရှိပါ။ စာဖြင့် ဆက်ဖတ်နိုင်ပါသည်။";
-        };
-
-        isGuideSpeaking = true;
-        const btn = document.getElementById("guideVoiceBtn");
-        btn.classList.add("speaking");
-        btn.textContent = "⏹ ရပ်မယ်";
-        window.speechSynthesis.speak(utter);
-      } catch (e) {
-        stopGuideNarration();
-        statusEl.textContent = "အသံဖတ်ပြ၍ မရနိုင်ပါ။ စာဖြင့် ဖတ်ရှုနိုင်ပါသည်။";
-      }
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
     }
 
-    function renderGuideSlide(index) {
-      stopGuideNarration();
-      document.getElementById("guideVoiceStatus").textContent = "";
-
-      const total = GUIDE_SLIDES.length;
-      currentGuideSlide = Math.max(0, Math.min(total - 1, index));
-      const slide = GUIDE_SLIDES[currentGuideSlide];
-
-      document.getElementById("guideStepBadge").textContent = "ကဏ္ဍ " + (currentGuideSlide + 1) + " / " + total;
-      document.getElementById("guideTitle").textContent = slide.title;
-      document.getElementById("guideSubtitle").textContent = slide.subtitle;
-
-      const bodyEl = document.getElementById("guideBody");
-      bodyEl.innerHTML = "";
-      slide.items.forEach(function(it) {
-        const box = document.createElement("div");
-        box.className = "guide-feature-item";
-        box.innerHTML = "<strong>" + it.head + "</strong><span>" + it.desc + "</span>";
-        bodyEl.appendChild(box);
-      });
-
-      const dotsEl = document.getElementById("guideDots");
-      dotsEl.innerHTML = "";
-      for (let i = 0; i < total; i++) {
-        const dot = document.createElement("button");
-        dot.type = "button";
-        dot.className = "guide-dot" + (i === currentGuideSlide ? " active" : "");
-        dot.title = "ကဏ္ဍ " + (i + 1);
-        dot.onclick = (function(idx) {
-          return function() { renderGuideSlide(idx); };
-        })(i);
-        dotsEl.appendChild(dot);
-      }
-
-      const prevBtn = document.getElementById("guidePrevBtn");
-      const nextBtn = document.getElementById("guideNextBtn");
-      prevBtn.disabled = currentGuideSlide === 0;
-      prevBtn.style.opacity = currentGuideSlide === 0 ? "0.45" : "1";
-      nextBtn.textContent = currentGuideSlide === total - 1 ? "စတင်အသုံးပြုမည် ✓" : "ရှေ့သို့ →";
-    }
-
-    function openUserGuide(startIdx) {
-      renderGuideSlide(typeof startIdx === "number" ? startIdx : 0);
+    // Guide modal functions
+    function openUserGuide(slideIdx = 0) {
+      currentGuideSlide = slideIdx;
       document.getElementById("userGuideModal").style.display = "flex";
-    }
-
-    function prevGuideSlide() {
-      if (currentGuideSlide > 0) {
-        renderGuideSlide(currentGuideSlide - 1);
-      }
-    }
-
-    function nextGuideSlide() {
-      if (currentGuideSlide < GUIDE_SLIDES.length - 1) {
-        renderGuideSlide(currentGuideSlide + 1);
-      } else {
-        closeUserGuide();
-      }
+      renderGuideSlide();
     }
 
     function closeUserGuide() {
       stopGuideNarration();
       document.getElementById("userGuideModal").style.display = "none";
-      localStorage.setItem(GUIDE_SEEN_KEY, "1");
-      resetAutoLockTimer();
     }
 
-    function getCurrentUser() {
-      return document.getElementById("userName").value || "ကျွန်တော်";
+    function renderGuideSlide() {
+      const slide = GUIDE_SLIDES[currentGuideSlide];
+      document.getElementById("guideStepBadge").textContent = slide.badge;
+      document.getElementById("guideTitle").textContent = slide.title;
+      document.getElementById("guideSubtitle").textContent = slide.subtitle;
+
+      const body = document.getElementById("guideBody");
+      body.innerHTML = slide.items
+        .map((it) => `<div class="guide-feature-item"><strong>${escapeHtml(it.title)}</strong><span>${escapeHtml(it.desc)}</span></div>`)
+        .join("");
+
+      const dots = document.getElementById("guideDots");
+      dots.innerHTML = GUIDE_SLIDES
+        .map((_, i) => `<button type="button" class="guide-dot ${i === currentGuideSlide ? "active" : ""}" onclick="goGuideSlide(${i})"></button>`)
+        .join("");
+
+      document.getElementById("guidePrevBtn").disabled = currentGuideSlide === 0;
+      document.getElementById("guideNextBtn").textContent =
+        currentGuideSlide === GUIDE_SLIDES.length - 1 ? "ပြီးပြီ ✓" : "ရှေ့သို့ →";
     }
 
-    function getPartnerUser() {
-      return getCurrentUser() === "ကျွန်တော်" ? "သူမ" : "ကျွန်တော်";
-    }
-
-    function applyFontSize() {
-      document.documentElement.style.setProperty("--chat-font-size", currentFontSize + "px");
-      localStorage.setItem(FONT_KEY, String(currentFontSize));
-    }
-
-    function changeFontSize(delta) {
-      currentFontSize = Math.min(24, Math.max(12, currentFontSize + delta));
-      applyFontSize();
-      resetAutoLockTimer();
-    }
-
-    function resetFontSize() {
-      currentFontSize = 15;
-      applyFontSize();
-      resetAutoLockTimer();
-    }
-
-    function toggleDarkMode() {
-      document.body.classList.toggle("dark-mode");
-      localStorage.setItem(THEME_KEY, document.body.classList.contains("dark-mode") ? "dark" : "light");
-      resetAutoLockTimer();
-    }
-
-    function activateQuickHide() {
+    function goGuideSlide(idx) {
       stopGuideNarration();
-      setTypingState(false);
-      document.getElementById("quickHideScreen").style.display = "flex";
+      currentGuideSlide = idx;
+      renderGuideSlide();
     }
 
-    function restoreFromQuickHide() {
-      document.getElementById("quickHideScreen").style.display = "none";
-      resetAutoLockTimer();
+    function prevGuideSlide() {
+      if (currentGuideSlide > 0) goGuideSlide(currentGuideSlide - 1);
     }
 
-    function resetAutoLockTimer() {
-      if (autoLockTimer) clearTimeout(autoLockTimer);
-      if (isUnlocked) {
-        autoLockTimer = setTimeout(function() {
-          lockApp();
-        }, AUTO_LOCK_MS);
-      }
-    }
-
-    ["click", "keydown", "touchstart", "scroll"].forEach(function(evtName) {
-      document.addEventListener(evtName, function() {
-        if (isUnlocked) resetAutoLockTimer();
-      }, { passive: true });
-    });
-
-    function isMessageExpired(val) {
-      if (!val || !val.createdAt) return false;
-      const created = Number(val.createdAt);
-      if (isNaN(created) || created <= 0) return false;
-      const now = Date.now();
-      if (created > now + 5000) return false;
-      const age = now - created;
-      return age >= AUTO_DELETE_MS && age <= MAX_AGE_SANITY_MS;
-    }
-
-    function purgeExpiredMessages() {
-      Object.keys(messageStore).forEach(function(key) {
-        const item = messageStore[key];
-        if (item && isMessageExpired(item)) {
-          messagesRef.child(key).remove().catch(function() {});
-        }
-      });
-    }
-
-    setInterval(function() {
-      purgeExpiredMessages();
-    }, 15000);
-
-    function updateConnectionBadge(connected) {
-      isFirebaseConnected = connected;
-      const badge = document.getElementById("autoRouteStatus");
-      if (connected) {
-        badge.className = "route-badge connected";
-        badge.textContent = "🟢 အခန်း ၁ ချိတ်ဆက်ပြီး";
-        if (isUnlocked) {
-          syncPresenceState();
-          flushQueue();
-        }
+    function nextGuideSlide() {
+      if (currentGuideSlide < GUIDE_SLIDES.length - 1) {
+        goGuideSlide(currentGuideSlide + 1);
       } else {
-        badge.className = "route-badge disconnected";
-        badge.textContent = "🔴 အခန်း ၁ ပြတ်တောက်နေသည်";
+        closeUserGuide();
       }
     }
 
-    function autoRouteToBestShard() {
-      currentShard = "proj1";
-      localStorage.setItem(SHARD_KEY, currentShard);
-      db = getShardDb(currentShard);
-      messagesRef = db.ref("messages");
-      typingRef = db.ref("typing");
-      backgroundRef = db.ref("background");
-      pinnedRef = db.ref("pinned");
-      presenceRef = db.ref("presence");
-      connectedRef = db.ref(".info/connected");
-      recentMessagesQuery = messagesRef.orderByKey().limitToLast(60);
-
-      if (!isListenerStarted) {
-        bindCurrentShardListeners();
-        isListenerStarted = true;
-      }
-      syncPresenceState();
-      flushQueue();
-    }
-
-    function bindCurrentShardListeners() {
-      initialLoadDone = false;
-      unreadIncomingCount = 0;
-      updateNewMessageAlert(false);
-      Object.keys(messageStore).forEach(function(k) { delete messageStore[k]; });
-      document.getElementById("messages").innerHTML = "";
-      latestTypingMap = {};
-      latestPresenceMap = {};
-      latestPinnedData = null;
-      wasPartnerTyping = false;
-      refreshTypingLabel({});
-      refreshPartnerStatus();
-      renderPinnedBar(null);
-      applyBackgroundData(null);
-
-      connectedRef.on("value", function(snap) {
-        updateConnectionBadge(snap.val() === true);
-      });
-
-      recentMessagesQuery.on("child_added", function(snap) {
-        const key = snap.key;
-        const val = snap.val();
-        if (!key || !val) return;
-
-        if (isMessageExpired(val)) {
-          messagesRef.child(key).remove().catch(function() {});
-          return;
-        }
-
-        messageStore[key] = val;
-        appendOrUpdateMessageElement(key, val);
-
-        if (initialLoadDone && val.sender !== getCurrentUser()) {
-          playNotificationSound(880);
-          showSystemNotification(val.sender || "တစ်ဖက်သူ", formatPreviewLabel(val));
-          if (!isUnlocked || document.hidden) {
-            unreadIncomingCount += 1;
-            updateNewMessageAlert(true);
-          } else {
-            messagesRef.child(key).update({ read: true }).catch(function() {});
-          }
-        }
-      }, function(err) {
-        document.getElementById("sendFeedback").textContent =
-          "⚠️ စာဖတ်ခွင့် ပိတ်ထားပါသည် (Firebase Rules တွင် .read: true ဖွင့်ပါ): " + (err && err.message ? err.message : "");
-      });
-
-      recentMessagesQuery.on("child_changed", function(snap) {
-        const key = snap.key;
-        const val = snap.val();
-        if (!key || !val) return;
-        if (isMessageExpired(val)) {
-          messagesRef.child(key).remove().catch(function() {});
-          return;
-        }
-        messageStore[key] = val;
-        appendOrUpdateMessageElement(key, val);
-      });
-
-      recentMessagesQuery.on("child_removed", function(snap) {
-        const key = snap.key;
-        if (!key) return;
-        delete messageStore[key];
-        const el = document.getElementById("msg-" + key);
-        if (el) el.remove();
-      });
-
-      recentMessagesQuery.once("value", function() {
-        initialLoadDone = true;
-        const msgList = document.getElementById("messages");
-        msgList.scrollTop = msgList.scrollHeight;
-        markIncomingAsRead();
-      });
-
-      typingRef.on("value", function(snap) {
-        latestTypingMap = snap.val() || {};
-        refreshTypingLabel(latestTypingMap);
-      });
-
-      presenceRef.on("value", function(snap) {
-        latestPresenceMap = snap.val() || {};
-        refreshPartnerStatus();
-      });
-
-      backgroundRef.on("value", function(snap) {
-        applyBackgroundData(snap.val());
-      });
-
-      pinnedRef.on("value", function(snap) {
-        latestPinnedData = snap.val() || null;
-        renderPinnedBar(latestPinnedData);
-      });
-    }
-
-    function syncPresenceState() {
-      const currentUser = getCurrentUser();
-      if (isUnlocked) {
-        activePresenceRole = currentUser;
-        presenceRef.child(currentUser).onDisconnect().set({
-          online: false,
-          lastSeen: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-        });
-        presenceRef.child(currentUser).set({
-          online: true,
-          lastSeen: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-        }).catch(function() {});
-      } else if (activePresenceRole) {
-        presenceRef.child(activePresenceRole).set({
-          online: false,
-          lastSeen: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-        }).catch(function() {});
-      }
-      refreshPartnerStatus();
-    }
-
-    function refreshPartnerStatus() {
-      const partner = getPartnerUser();
-      const el = document.getElementById("partnerStatus");
-      const info = latestPresenceMap[partner];
-
-      if (info && info.online === true) {
-        el.className = "partner-status";
-        el.textContent = "● " + partner + " လိုင်းပေါ်ရှိနေသည်";
+    function toggleGuideNarration() {
+      if (isNarratingGuide) {
+        stopGuideNarration();
+      } else if ("speechSynthesis" in window) {
+        const slide = GUIDE_SLIDES[currentGuideSlide];
+        const text = `${slide.title}. ${slide.items.map((i) => `${i.title}: ${i.desc}`).join(". ")}`;
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = "my-MM";
+        utter.onend = () => stopGuideNarration();
+        isNarratingGuide = true;
+        document.getElementById("guideVoiceBtn").textContent = "⏹ ရပ်မယ်";
+        document.getElementById("guideVoiceBtn").classList.add("speaking");
+        document.getElementById("guideVoiceStatus").textContent = "🔊 ဖတ်ပြနေသည်...";
+        speechSynthesis.speak(utter);
       } else {
-        el.className = "partner-status partner-offline";
-        const lastText = info && info.lastSeen ? " (နောက်ဆုံး " + info.lastSeen + ")" : "";
-        el.textContent = "○ " + partner + " လိုင်းပေါ်မရှိပါ" + lastText;
+        document.getElementById("guideVoiceStatus").textContent = "ဤ Browser တွင် အသံဖတ်စနစ် မရရှိပါ။";
       }
     }
 
-    function onUserChange() {
-      localStorage.setItem(ROLE_KEY, getCurrentUser());
-      wasPartnerTyping = false;
-      syncPresenceState();
-      refreshTypingLabel(latestTypingMap);
-      reRenderAllMessages();
-      markIncomingAsRead();
-      resetAutoLockTimer();
-    }
-
-    function playNotificationSound(freqHz) {
-      try {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (!AudioCtx) return;
-        const ctx = new AudioCtx();
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = "sine";
-        osc.frequency.setValueAtTime(freqHz || 880, ctx.currentTime);
-        gain.gain.setValueAtTime(0.06, ctx.currentTime);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start();
-        osc.stop(ctx.currentTime + 0.12);
-      } catch (e) {}
-    }
-
-    function showSystemNotification(sender, previewText) {
-      if (!("Notification" in window)) return;
-      if (Notification.permission === "granted" && document.hidden) {
-        try {
-          new Notification(sender + " ထံမှ စာအသစ်", { body: previewText || "စာအသစ် ရောက်နေပါသည်" });
-        } catch (e) {}
+    function stopGuideNarration() {
+      if ("speechSynthesis" in window) {
+        speechSynthesis.cancel();
       }
-    }
-
-    function updateNewMessageAlert(hasNew) {
-      const banner = document.getElementById("newMsgBanner");
-      const badge = document.getElementById("lockNewMsgBadge");
-
-      if (hasNew && unreadIncomingCount > 0) {
-        document.title = "(" + unreadIncomingCount + " စာသစ်) မင်းအတွက်သာ";
-        if (isUnlocked) {
-          banner.style.display = "block";
-          banner.textContent = "စာအသစ် " + unreadIncomingCount + " စောင် ရောက်နေပါသည် (နှိပ်၍ ကြည့်ပါ)";
-          badge.style.display = "none";
-        } else {
-          banner.style.display = "none";
-          badge.style.display = "inline-block";
-          badge.textContent = "စာအသစ် " + unreadIncomingCount + " စောင် ရောက်နေပါသည်";
-        }
-      } else {
-        document.title = "မင်းအတွက်သာ (သီးသန့်)";
-        banner.style.display = "none";
-        badge.style.display = "none";
+      isNarratingGuide = false;
+      const btn = document.getElementById("guideVoiceBtn");
+      if (btn) {
+        btn.textContent = "🔊 နားထောင်မယ်";
+        btn.classList.remove("speaking");
       }
+      const st = document.getElementById("guideVoiceStatus");
+      if (st) st.textContent = "";
     }
 
-    function dismissNewAlert() {
-      unreadIncomingCount = 0;
-      updateNewMessageAlert(false);
-      markIncomingAsRead();
-      const msgList = document.getElementById("messages");
-      msgList.scrollTop = msgList.scrollHeight;
-    }
-
-    function markIncomingAsRead() {
-      if (!isUnlocked) return;
-      const currentUser = getCurrentUser();
-      Object.keys(messageStore).forEach(function(key) {
-        const m = messageStore[key];
-        if (m && m.sender !== currentUser && !m.read) {
-          messagesRef.child(key).update({ read: true }).catch(function() {});
-        }
-      });
-    }
-
-    function unlockApp() {
-      const now = Date.now();
-      const errEl = document.getElementById("pinError");
-      if (now < pinCooldownUntil) {
-        const secLeft = Math.ceil((pinCooldownUntil - now) / 1000);
-        errEl.textContent = "PIN အကြိမ်များနေသဖြင့် " + secLeft + " စက္ကန့် ခဏစောင့်ပါ။";
-        return;
-      }
-
-      const entered = document.getElementById("pinInput").value.trim();
-      if (entered === APP_PIN) {
-        failedPinAttempts = 0;
-        pinCooldownUntil = 0;
-        errEl.textContent = "";
-        isUnlocked = true;
-        document.getElementById("pinScreen").style.display = "none";
-        document.getElementById("mainApp").style.display = "flex";
-        document.getElementById("pinInput").value = "";
-
-        if ("Notification" in window && Notification.permission === "default") {
-          Notification.requestPermission().catch(function() {});
-        }
-
-        if (!isListenerStarted) {
-          bindCurrentShardListeners();
-          isListenerStarted = true;
-        } else {
-          reRenderAllMessages();
-          markIncomingAsRead();
-        }
-        autoRouteToBestShard();
-        updateNewMessageAlert(unreadIncomingCount > 0);
-        resetAutoLockTimer();
-        flushQueue();
-
-        if (!localStorage.getItem(GUIDE_SEEN_KEY)) {
-          openUserGuide(0);
-        }
-      } else {
-        failedPinAttempts += 1;
-        if (failedPinAttempts >= 5) {
-          pinCooldownUntil = Date.now() + 30000;
-          failedPinAttempts = 0;
-          errEl.textContent = "PIN ၅ ကြိမ်မှားသဖြင့် ၃၀ စက္ကန့် ခဏပိတ်ထားပါသည်။";
-        } else {
-          errEl.textContent = "PIN မှားနေပါတယ် (" + failedPinAttempts + "/5)။";
-        }
-      }
-    }
-
-    function lockApp() {
-      stopGuideNarration();
-      isUnlocked = false;
-      if (autoLockTimer) clearTimeout(autoLockTimer);
-      setTypingState(false);
-      syncPresenceState();
-      document.getElementById("mainApp").style.display = "none";
-      document.getElementById("pinScreen").style.display = "flex";
-      updateNewMessageAlert(unreadIncomingCount > 0);
-      document.getElementById("pinInput").focus();
-    }
-
-    document.getElementById("pinInput").addEventListener("keydown", function(event) {
-      if (event.key === "Enter") {
-        unlockApp();
-      }
-    });
-
-    function getQueue() {
-      try {
-        return JSON.parse(localStorage.getItem(QUEUE_KEY) || "[]");
-      } catch (e) {
-        return [];
-      }
-    }
-
-    function saveQueue(arr) {
-      localStorage.setItem(QUEUE_KEY, JSON.stringify(arr));
-    }
-
-    function enqueueMessage(payload) {
-      const q = getQueue();
-      q.push({ shard: "proj1", payload: payload });
-      saveQueue(q);
-      document.getElementById("sendFeedback").textContent = "လိုင်းမကောင်းသဖြင့် စာ/ဖိုင်ကို ခဏသိမ်းထားပါသည် (လိုင်းရရင် အလိုလိုပို့မည်)။";
-    }
-
-    function flushQueue() {
-      if (!navigator.onLine) return;
-      const q = getQueue();
-      if (q.length === 0) return;
-      const remaining = [];
-      q.forEach(function(entry) {
-        const data = entry && entry.payload ? entry.payload : entry;
-        getShardDb("proj1").ref("messages").push(data).catch(function() {
-          remaining.push({ shard: "proj1", payload: data });
-        });
-      });
-      saveQueue(remaining);
-    }
-
-    window.addEventListener("online", function() {
-      syncPresenceState();
-      flushQueue();
-    });
-
-    function refreshTypingLabel(typingMap) {
-      const map = typingMap || {};
-      const otherUser = getPartnerUser();
-      const typingEl = document.getElementById("typingStatus");
-      const partnerIsTyping = map[otherUser] === true;
-
-      if (partnerIsTyping && !wasPartnerTyping && isUnlocked) {
-        playNotificationSound(620);
-      }
-      wasPartnerTyping = partnerIsTyping;
-
-      if (partnerIsTyping) {
-        typingEl.innerHTML = '<span class="typing-pill">✍️ ' + otherUser + ' စာရိုက်နေသည်...</span>';
-      } else if (isSelfTyping) {
-        typingEl.innerHTML = '<span class="typing-pill">✍️ စာရိုက်နေသည်...</span>';
-      } else {
-        typingEl.innerHTML = "";
-      }
-    }
-
-    function setTypingState(isTyping) {
-      isSelfTyping = isTyping;
-      refreshTypingLabel(latestTypingMap);
-      const sender = getCurrentUser();
-      typingRef.child(sender).set(isTyping ? true : false).catch(function() {});
-    }
-
-    document.getElementById("msgInput").addEventListener("input", function() {
-      if (!isUnlocked) return;
-      setTypingState(true);
-      if (typingTimeout) clearTimeout(typingTimeout);
-      typingTimeout = setTimeout(function() {
-        setTypingState(false);
-      }, 1500);
-    });
-
-    document.getElementById("msgInput").addEventListener("keydown", function(event) {
-      if (event.key === "Enter") {
-        event.preventDefault();
-        sendMsg();
-      }
-    });
-
-    function formatPreviewLabel(item) {
-      if (!item) return "";
-      if (item.type === "sticker") return (item.emoji || "🌹") + " " + (item.label || "စတေကာ");
-      if (item.type === "audio") return "[အသံမက်ဆေ့ချ်]";
-      if (item.type === "image") return "[ဓာတ်ပုံ]";
-      if (item.type === "file") return "[ဖိုင်: " + (item.fileName || "file") + "]";
-      return item.text || "";
-    }
-
-    function setReplyTarget(key) {
-      const item = messageStore[key];
-      if (!item) return;
-      replyTarget = {
-        key: key,
-        sender: item.sender || "ကျွန်တော်",
-        text: formatPreviewLabel(item)
-      };
-      const bar = document.getElementById("replyPreviewBar");
-      document.getElementById("replyPreviewText").textContent = "↩ " + replyTarget.sender + " ကို ပြန်ဖြေရန်: " + replyTarget.text;
-      bar.style.display = "flex";
-      document.getElementById("msgInput").focus();
-    }
-
-    function clearReplyTarget() {
-      replyTarget = null;
-      document.getElementById("replyPreviewBar").style.display = "none";
-      document.getElementById("replyPreviewText").textContent = "";
-    }
-
-    function pushMessageReliable(payload, successMsg, failPrefix) {
-      const feedbackEl = document.getElementById("sendFeedback");
-      const tempKey = "local_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7);
-      messageStore[tempKey] = payload;
-      appendOrUpdateMessageElement(tempKey, payload);
-
-      if (!navigator.onLine) {
-        enqueueMessage(payload);
-        return;
-      }
-
-      let settled = false;
-      const fallbackTimer = setTimeout(function() {
-        if (!settled) {
-          feedbackEl.textContent = "⚠️ Server သို့ စာပို့မပြီးသေးပါ (Firebase Rules သို့မဟုတ် အင်တာနက် စစ်ဆေးပါ)။";
-        }
-      }, 4000);
-
-      messagesRef.push(payload)
-        .then(function(ref) {
-          settled = true;
-          clearTimeout(fallbackTimer);
-          delete messageStore[tempKey];
-          const tempEl = document.getElementById("msg-" + tempKey);
-          if (tempEl) tempEl.remove();
-
-          if (ref && ref.key) {
-            messageStore[ref.key] = payload;
-            appendOrUpdateMessageElement(ref.key, payload);
-          }
-          feedbackEl.textContent = successMsg;
-        })
-        .catch(function(err) {
-          settled = true;
-          clearTimeout(fallbackTimer);
-          const errText = err && err.message ? err.message : "Database error";
-          feedbackEl.textContent = "⚠️ " + failPrefix + ": " + errText;
-          enqueueMessage(payload);
-        });
-    }
-
-    function sendSticker(emoji, label) {
-      const sender = getCurrentUser();
-      const now = new Date();
-      const time = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-      const payload = {
-        sender: sender,
-        type: "sticker",
-        emoji: emoji,
-        label: label,
-        time: time,
-        createdAt: Date.now(),
-        read: false,
-        edited: false,
-        replyTo: replyTarget ? { sender: replyTarget.sender, text: replyTarget.text } : null,
-        reactions: {}
-      };
-
-      document.getElementById("stickerDrawer").style.display = "none";
-      clearReplyTarget();
-      pushMessageReliable(
-        payload,
-        "စတေကာ ပို့ပြီးပါပြီ (" + time + " • ၁ နာရီပြည့်လျှင် အော်တိုဖျက်မည်)",
-        "စတေကာ ပို့မရပါ"
-      );
-    }
-
-    function sendMsg() {
-      const msgInput = document.getElementById("msgInput");
-      const sender = getCurrentUser();
-      const text = msgInput.value.trim();
-      if (text === "") return;
-
-      const now = new Date();
-      const time = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-      const payload = {
-        sender: sender,
-        type: "text",
-        text: text,
-        time: time,
-        createdAt: Date.now(),
-        read: false,
-        edited: false,
-        replyTo: replyTarget ? { sender: replyTarget.sender, text: replyTarget.text } : null,
-        reactions: {}
-      };
-
-      msgInput.value = "";
-      msgInput.focus();
-      clearReplyTarget();
-      setTypingState(false);
-
-      pushMessageReliable(
-        payload,
-        "ပို့ပြီးပါပြီ (" + time + " • ၁ နာရီပြည့်လျှင် အော်တိုဖျက်မည်)",
-        "စာပို့မရပါ"
-      );
-    }
-
-    function compressImageToDataUrl(file, maxWidth, quality, callback) {
-      const reader = new FileReader();
-      reader.onload = function(e) {
-        const img = new Image();
-        img.onload = function() {
-          const scale = Math.min(1, maxWidth / img.width);
-          const canvas = document.createElement("canvas");
-          canvas.width = Math.max(1, Math.round(img.width * scale));
-          canvas.height = Math.max(1, Math.round(img.height * scale));
-          const ctx = canvas.getContext("2d");
-          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-          callback(canvas.toDataURL("image/jpeg", quality));
-        };
-        img.src = e.target.result;
-      };
-      reader.readAsDataURL(file);
-    }
-
-    function triggerBgPicker() {
-      document.getElementById("bgFileInput").value = "";
-      document.getElementById("bgFileInput").click();
-    }
-
-    function handleBgFileSelected(event) {
-      const file = event.target.files && event.target.files[0];
-      if (!file) return;
-      compressImageToDataUrl(file, 900, 0.68, function(dataUrl) {
-        if (dataUrl.length > 900000) {
-          document.getElementById("sendFeedback").textContent = "နောက်ခံပုံ ဆိုဒ်ကြီးနေသဖြင့် အခြားပုံငယ်တစ်ပုံ ရွေးပါ။";
-          return;
-        }
-        backgroundRef.set({
-          imageData: dataUrl,
-          updatedBy: getCurrentUser(),
-          updatedAt: Date.now()
-        }).then(function() {
-          document.getElementById("sendFeedback").textContent = "နှစ်ဖက်လုံးအတွက် နောက်ခံပုံ ပြောင်းပြီးပါပြီ။";
-        }).catch(function() {
-          document.getElementById("sendFeedback").textContent = "နောက်ခံပုံ ပြောင်းမရပါ။";
-        });
-      });
-    }
-
-    function applyBackgroundData(bgData) {
-      const msgEl = document.getElementById("messages");
-      if (bgData && bgData.imageData) {
-        msgEl.style.backgroundImage = "url('" + bgData.imageData + "')";
-        msgEl.classList.add("has-bg");
-      } else {
-        msgEl.style.backgroundImage = "";
-        msgEl.classList.remove("has-bg");
-      }
-    }
-
-    function triggerPhotoPicker() {
-      document.getElementById("photoFileInput").value = "";
-      document.getElementById("photoFileInput").click();
-    }
-
-    function handlePhotoFileSelected(event) {
-      const file = event.target.files && event.target.files[0];
-      if (!file) return;
-      compressImageToDataUrl(file, 800, 0.72, function(dataUrl) {
-        if (dataUrl.length > MAX_FILE_BYTES) {
-          document.getElementById("sendFeedback").textContent = "ဓာတ်ပုံဆိုဒ် ကြီးနေပါသည်။ ပိုသေးသောပုံ ရွေးပါ။";
-          return;
-        }
-        const now = new Date();
-        const time = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-        const payload = {
-          sender: getCurrentUser(),
-          type: "image",
-          imageData: dataUrl,
-          time: time,
-          createdAt: Date.now(),
-          read: false,
-          edited: false,
-          replyTo: replyTarget ? { sender: replyTarget.sender, text: replyTarget.text } : null,
-          reactions: {}
-        };
-        clearReplyTarget();
-        pushMessageReliable(
-          payload,
-          "ဓာတ်ပုံ ပို့ပြီးပါပြီ (" + time + " • ၁ နာရီပြည့်လျှင် အော်တိုဖျက်မည်)",
-          "ဓာတ်ပုံ ပို့မရပါ"
-        );
-      });
-    }
-
-    function triggerDocFilePicker() {
-      document.getElementById("docFileInput").value = "";
-      document.getElementById("docFileInput").click();
-    }
-
-    function handleDocFileSelected(event) {
-      const file = event.target.files && event.target.files[0];
-      if (!file) return;
-      if (file.size > MAX_FILE_BYTES) {
-        document.getElementById("sendFeedback").textContent = "ဖိုင်ဆိုဒ် 650 KB ထက် ကျော်နေပါသည်။";
-        return;
-      }
-      const reader = new FileReader();
-      reader.onload = function(e) {
-        const now = new Date();
-        const time = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-        const payload = {
-          sender: getCurrentUser(),
-          type: "file",
-          fileName: file.name,
-          fileSize: Math.max(1, Math.round(file.size / 1024)) + " KB",
-          fileData: e.target.result,
-          time: time,
-          createdAt: Date.now(),
-          read: false,
-          edited: false,
-          replyTo: replyTarget ? { sender: replyTarget.sender, text: replyTarget.text } : null,
-          reactions: {}
-        };
-        clearReplyTarget();
-        pushMessageReliable(
-          payload,
-          "ဖိုင် ပို့ပြီးပါပြီ (" + time + " • ၁ နာရီပြည့်လျှင် အော်တိုဖျက်မည်)",
-          "ဖိုင် ပို့မရပါ"
-        );
-      };
-      reader.readAsDataURL(file);
-    }
-
-    function toggleVoiceRecording() {
-      const btn = document.getElementById("voiceBtn");
-      if (!isRecording) {
-        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-          document.getElementById("sendFeedback").textContent = "ဤ Browser တွင် အသံဖမ်း၍ မရပါ။";
-          return;
-        }
-        navigator.mediaDevices.getUserMedia({ audio: true }).then(function(stream) {
-          audioChunks = [];
-          mediaRecorder = new MediaRecorder(stream);
-          mediaRecorder.ondataavailable = function(e) {
-            if (e.data && e.data.size > 0) audioChunks.push(e.data);
-          };
-          mediaRecorder.onstop = function() {
-            stream.getTracks().forEach(function(t) { t.stop(); });
-            const blob = new Blob(audioChunks, { type: "audio/webm" });
-            if (blob.size > MAX_FILE_BYTES) {
-              document.getElementById("sendFeedback").textContent = "အသံဖိုင် ရှည်လွန်းပါသည် (650 KB အတွင်းသာ)။";
-              return;
-            }
-            const reader = new FileReader();
-            reader.onload = function(ev) {
-              const now = new Date();
-              const time = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-              const payload = {
-                sender: getCurrentUser(),
-                type: "audio",
-                audioData: ev.target.result,
-                time: time,
-                createdAt: Date.now(),
-                read: false,
-                edited: false,
-                replyTo: replyTarget ? { sender: replyTarget.sender, text: replyTarget.text } : null,
-                reactions: {}
-              };
-              clearReplyTarget();
-              pushMessageReliable(
-                payload,
-                "အသံမက်ဆေ့ချ် ပို့ပြီးပါပြီ (၁ နာရီပြည့်လျှင် အော်တိုဖျက်မည်)။",
-                "အသံမက်ဆေ့ချ် ပို့မရပါ"
-              );
-            };
-            reader.readAsDataURL(blob);
-          };
-          mediaRecorder.start();
-          isRecording = true;
-          btn.classList.add("recording");
-          btn.textContent = "⏹ ရပ်မယ်";
-        }).catch(function() {
-          document.getElementById("sendFeedback").textContent = "မိုက်ခရိုဖုန်း ခွင့်ပြုချက် လိုအပ်ပါသည်။";
-        });
-      } else if (mediaRecorder) {
-        mediaRecorder.stop();
-        isRecording = false;
-        btn.classList.remove("recording");
-        btn.textContent = "🎤 အသံ";
-      }
-    }
-
-    function toggleReaction(msgKey, emoji) {
-      const m = messageStore[msgKey];
-      if (!m) return;
-      const user = getCurrentUser();
-      const reactions = Object.assign({}, m.reactions || {});
-      const users = Array.isArray(reactions[emoji]) ? reactions[emoji].slice() : [];
-      const idx = users.indexOf(user);
-      if (idx >= 0) {
-        users.splice(idx, 1);
-      } else {
-        users.push(user);
-      }
-      if (users.length === 0) {
-        delete reactions[emoji];
-      } else {
-        reactions[emoji] = users;
-      }
-      messagesRef.child(msgKey).child("reactions").set(reactions).catch(function() {});
-    }
-
-    function editTextMessage(msgKey) {
-      const m = messageStore[msgKey];
-      if (!m || m.type !== "text") return;
-      const updated = prompt("စာသားကို ပြင်ဆင်ပါ:", m.text || "");
-      if (updated === null) return;
-      const trimmed = updated.trim();
-      if (!trimmed || trimmed === m.text) return;
-      messagesRef.child(msgKey).update({ text: trimmed, edited: true }).catch(function() {});
-    }
-
-    function deleteSingleMessage(msgKey) {
-      if (!confirm("ဤစာကို ဖျက်မှာ သေချာပါသလား?")) return;
-      messagesRef.child(msgKey).remove().catch(function() {});
-    }
-
-    function pinMessage(msgKey) {
-      const m = messageStore[msgKey];
-      if (!m) return;
-      pinnedRef.set({
-        key: msgKey,
-        sender: m.sender || "",
-        text: formatPreviewLabel(m),
-        pinnedBy: getCurrentUser()
-      }).catch(function() {});
-    }
-
-    function unpinMessage() {
-      pinnedRef.remove().catch(function() {});
-    }
-
-    function renderPinnedBar(pinData) {
-      const bar = document.getElementById("pinnedBar");
-      const txt = document.getElementById("pinnedText");
-      if (pinData && pinData.text) {
-        txt.textContent = "📌 " + (pinData.sender ? pinData.sender + ": " : "") + pinData.text;
-        bar.style.display = "flex";
-      } else {
-        txt.textContent = "";
-        bar.style.display = "none";
-      }
-    }
-
-    function scrollToPinnedMessage() {
-      if (!latestPinnedData || !latestPinnedData.key) return;
-      const el = document.getElementById("msg-" + latestPinnedData.key);
-      if (el) {
-        el.scrollIntoView({ behavior: "smooth", block: "center" });
-      }
-    }
-
-    function deleteReadMessages() {
-      if (!confirm("ဖတ်ပြီးသား စာများအားလုံးကို ဖျက်မှာ သေချာပါသလား?")) return;
-      const updates = {};
-      Object.keys(messageStore).forEach(function(key) {
-        if (messageStore[key] && messageStore[key].read) {
-          updates[key] = null;
-        }
-      });
-      messagesRef.update(updates).catch(function() {});
-    }
-
-    function clearAllMessages() {
-      if (!confirm("စာများအားလုံးကို ရှင်းလင်းမှာ သေချာပါသလား?")) return;
-      messagesRef.remove().catch(function() {});
-    }
-
-    function appendOrUpdateMessageElement(key, val) {
-      const query = (document.getElementById("searchInput").value || "").trim().toLowerCase();
-      const previewStr = formatPreviewLabel(val).toLowerCase();
-      const senderStr = (val.sender || "").toLowerCase();
-      const matches = !query || previewStr.indexOf(query) !== -1 || senderStr.indexOf(query) !== -1;
-
-      const msgList = document.getElementById("messages");
-      let el = document.getElementById("msg-" + key);
-
-      if (!matches) {
-        if (el) el.remove();
-        return;
-      }
-
-      if (!el) {
-        el = document.createElement("div");
-        el.id = "msg-" + key;
-        msgList.appendChild(el);
-      }
-
-      const isMine = val.sender === getCurrentUser();
-      el.className = "msg " + (isMine ? "msg-mine" : "msg-other");
-      el.innerHTML = "";
-
-      if (val.replyTo && val.replyTo.text) {
-        const rq = document.createElement("div");
-        rq.className = "reply-quote";
-        rq.textContent = "↩ " + (val.replyTo.sender || "") + ": " + val.replyTo.text;
-        el.appendChild(rq);
-      }
-
-      const meta = document.createElement("div");
-      meta.className = "msg-meta";
-      const senderSpan = document.createElement("span");
-      senderSpan.textContent = val.sender || "အသုံးပြုသူ";
-      meta.appendChild(senderSpan);
-
-      const actions = document.createElement("div");
-      actions.className = "msg-actions-inline";
-
-      const replyBtn = document.createElement("button");
-      replyBtn.className = "msg-mini-btn";
-      replyBtn.textContent = "↩";
-      replyBtn.title = "ပြန်ဖြေမည်";
-      replyBtn.onclick = function(ev) { ev.stopPropagation(); setReplyTarget(key); };
-      actions.appendChild(replyBtn);
-
-      const pinBtn = document.createElement("button");
-      pinBtn.className = "msg-mini-btn";
-      pinBtn.textContent = "📌";
-      pinBtn.title = "Pin လုပ်မည်";
-      pinBtn.onclick = function(ev) { ev.stopPropagation(); pinMessage(key); };
-      actions.appendChild(pinBtn);
-
-      if (isMine && val.type === "text") {
-        const editBtn = document.createElement("button");
-        editBtn.className = "msg-mini-btn";
-        editBtn.textContent = "ပြင်";
-        editBtn.onclick = function(ev) { ev.stopPropagation(); editTextMessage(key); };
-        actions.appendChild(editBtn);
-      }
-
-      if (isMine) {
-        const delBtn = document.createElement("button");
-        delBtn.className = "msg-mini-btn";
-        delBtn.textContent = "ဖျက်";
-        delBtn.onclick = function(ev) { ev.stopPropagation(); deleteSingleMessage(key); };
-        actions.appendChild(delBtn);
-      }
-
-      meta.appendChild(actions);
-      el.appendChild(meta);
-
-      if (val.type === "sticker") {
-        const stDiv = document.createElement("div");
-        stDiv.className = "sticker-bubble";
-        stDiv.textContent = val.emoji || "🌹";
-        el.appendChild(stDiv);
-
-        if (val.label) {
-          const capDiv = document.createElement("div");
-          capDiv.className = "sticker-caption";
-          capDiv.textContent = val.label;
-          el.appendChild(capDiv);
-        }
-      } else if (val.type === "image" && val.imageData) {
-        const img = document.createElement("img");
-        img.className = "msg-image";
-        img.src = val.imageData;
-        img.alt = "image";
-        el.appendChild(img);
-      } else if (val.type === "audio" && val.audioData) {
-        const aud = document.createElement("audio");
-        aud.className = "msg-audio";
-        aud.controls = true;
-        aud.src = val.audioData;
-        el.appendChild(aud);
-      } else if (val.type === "file" && val.fileData) {
-        const card = document.createElement("div");
-        card.className = "file-card";
-        const info = document.createElement("div");
-        info.className = "file-info";
-        const fname = document.createElement("span");
-        fname.className = "file-name";
-        fname.textContent = val.fileName || "file";
-        const fsize = document.createElement("span");
-        fsize.className = "file-size";
-        fsize.textContent = val.fileSize || "";
-        info.appendChild(fname);
-        info.appendChild(fsize);
-
-        const dlBtn = document.createElement("a");
-        dlBtn.className = "file-dl-btn";
-        dlBtn.textContent = "ဒေါင်းလုဒ်";
-        dlBtn.href = val.fileData;
-        dlBtn.download = val.fileName || "download";
-        card.appendChild(info);
-        card.appendChild(dlBtn);
-        el.appendChild(card);
-      } else {
-        const bodyDiv = document.createElement("div");
-        bodyDiv.textContent = val.text || "";
-        el.appendChild(bodyDiv);
-      }
-
-      const reactRow = document.createElement("div");
-      reactRow.className = "reactions-row";
-      const currentUser = getCurrentUser();
-      QUICK_REACTIONS.forEach(function(emo) {
-        const list = (val.reactions && Array.isArray(val.reactions[emo])) ? val.reactions[emo] : [];
-        if (list.length > 0 || isMine === false) {
-          const pill = document.createElement("button");
-          pill.className = "react-pill";
-          const activeMark = list.indexOf(currentUser) >= 0 ? " ✓" : "";
-          pill.textContent = emo + (list.length > 0 ? " " + list.length + activeMark : "");
-          pill.onclick = function(ev) { ev.stopPropagation(); toggleReaction(key, emo); };
-          reactRow.appendChild(pill);
-        }
-      });
-      el.appendChild(reactRow);
-
-      const footer = document.createElement("div");
-      footer.className = "msg-footer";
-      const timeSpan = document.createElement("span");
-      timeSpan.textContent = (val.time || "") + (val.edited ? " (ပြင်ထားသည်)" : "") + " • ⏳၁နာရီ";
-      const readSpan = document.createElement("span");
-      readSpan.textContent = isMine ? (val.read ? "ဖတ်ပြီး ✓✓" : "ပို့ပြီး ✓") : "";
-      footer.appendChild(timeSpan);
-      footer.appendChild(readSpan);
-      el.appendChild(footer);
-
-      if (initialLoadDone) {
-        msgList.scrollTop = msgList.scrollHeight;
-      }
-    }
-
-    function reRenderAllMessages() {
-      const msgList = document.getElementById("messages");
-      msgList.innerHTML = "";
-      Object.keys(messageStore).forEach(function(key) {
-        appendOrUpdateMessageElement(key, messageStore[key]);
-      });
-      msgList.scrollTop = msgList.scrollHeight;
-    }
+    initApp();
   </script>
 </body>
 </html>
