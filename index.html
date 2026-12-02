@@ -1,9 +1,2441 @@
-const firebaseConfig = {
-  apiKey: "AIzaSyA7HEDOOiMfvzL_keq_X6fHlNGbiRnTmzk",
-  authDomain: "my-chat-app-3225a.firebaseapp.com",
-  databaseURL: "https://my-chat-app-3225a-default-rtdb.asia-southeast1.firebasedatabase.app",
-  projectId: "my-chat-app-3225a",
-  storageBucket: "my-chat-app-3225a.firebasestorage.app",
-  messagingSenderId: "937850763046",
-  appId: "1:937850763046:web:b9444a77af445fa59533e7"
-};
+<!DOCTYPE html>
+<html lang="my">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>မင်းအတွက်သာ (သီးသန့်)</title>
+
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#c81e47">
+  <style>
+    :root {
+      --bg-page: #f2f2f2;
+      --bg-card: #ffffff;
+      --text-main: #222222;
+      --text-muted: #555555;
+      --border-color: #dddddd;
+      --input-bg: #fafafa;
+      --msg-other-bg: #e4e6eb;
+      --msg-other-text: #111111;
+      --msg-mine-bg: #1976d2;
+      --msg-mine-text: #ffffff;
+      --chat-font-size: 15px;
+      --bg-overlay: rgba(255, 255, 255, 0.72);
+    }
+
+    body.dark-mode {
+      --bg-page: #121212;
+      --bg-card: #1e1e1e;
+      --text-main: #f1f1f1;
+      --text-muted: #b0b0b0;
+      --border-color: #333333;
+      --input-bg: #2a2a2a;
+      --msg-other-bg: #2c2c2c;
+      --msg-other-text: #f1f1f1;
+      --msg-mine-bg: #1565c0;
+      --msg-mine-text: #ffffff;
+      --bg-overlay: rgba(18, 18, 18, 0.76);
+    }
+
+    body {
+      font-family: sans-serif;
+      background: var(--bg-page);
+      color: var(--text-main);
+      margin: 0;
+      padding: 0;
+    }
+
+    .chat-box {
+      width: 100%;
+      max-width: 100%;
+      min-height: 100vh;
+      height: 100dvh;
+      background: var(--bg-card);
+      border-radius: 0;
+      padding: 10px 12px;
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 5px;
+      flex-shrink: 0;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .header-row h3 {
+      margin: 0;
+      font-size: 14px;
+      color: var(--text-main);
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 3px;
+    }
+
+    .btn-small {
+      padding: 3px 5px;
+      font-size: 9.5px;
+      line-height: 1.2;
+      border: none;
+      border-radius: 4px;
+      color: #ffffff;
+      cursor: pointer;
+    }
+
+    .btn-music { background: #ad1457; font-weight: bold; }
+    .btn-guide { background: #0277bd; }
+    .btn-del-read { background: #ef6c00; }
+    .btn-clear { background: #c62828; }
+    .btn-lock { background: #455a64; }
+    .btn-theme { background: #5e35b1; }
+    .btn-font { background: #00796b; }
+    .btn-bg { background: #8e24aa; }
+    .btn-hide { background: #37474f; }
+
+    .mini-music-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      background: linear-gradient(90deg, rgba(173, 20, 87, 0.14), rgba(25, 118, 210, 0.14));
+      border: 1px solid rgba(173, 20, 87, 0.35);
+      padding: 4px 8px;
+      border-radius: 7px;
+      margin-bottom: 5px;
+      font-size: 11.5px;
+      flex-shrink: 0;
+    }
+
+    .mini-music-title {
+      flex: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .mini-music-ctrls {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .mini-music-ctrls button {
+      border: none;
+      background: #ad1457;
+      color: #ffffff;
+      border-radius: 5px;
+      padding: 2px 7px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+
+    .status-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 11.5px;
+      margin-bottom: 5px;
+      flex-shrink: 0;
+    }
+
+    .partner-status {
+      font-weight: bold;
+      color: #2e7d32;
+    }
+
+    body.dark-mode .partner-status {
+      color: #66bb6a;
+    }
+
+    .partner-offline {
+      color: #757575 !important;
+      font-weight: normal;
+    }
+
+    .typing-bar {
+      color: #1976d2;
+      font-weight: bold;
+      min-height: 18px;
+      text-align: right;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .typing-pill {
+      background: rgba(25, 118, 210, 0.14);
+      border: 1px solid rgba(25, 118, 210, 0.35);
+      padding: 2px 8px;
+      border-radius: 12px;
+      font-size: 11px;
+      animation: pulseTyping 1.1s infinite ease-in-out;
+    }
+
+    @keyframes pulseTyping {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.45; }
+    }
+
+    body.dark-mode .typing-bar {
+      color: #64b5f6;
+    }
+
+    .route-badge {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      background: var(--input-bg);
+      border: 1px solid var(--border-color);
+      padding: 3px 7px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+
+    .route-badge.connected {
+      color: #2e7d32;
+      border-color: rgba(46, 125, 50, 0.4);
+      font-weight: bold;
+    }
+
+    .route-badge.disconnected {
+      color: #c62828;
+      border-color: rgba(198, 40, 40, 0.4);
+      font-weight: bold;
+    }
+
+    .pinned-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: rgba(255, 193, 7, 0.18);
+      border-left: 4px solid #ffb300;
+      padding: 5px 9px;
+      border-radius: 6px;
+      font-size: 12px;
+      margin-bottom: 5px;
+      flex-shrink: 0;
+    }
+
+    .pinned-text {
+      flex: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .unpin-btn {
+      background: transparent;
+      border: none;
+      color: inherit;
+      font-weight: bold;
+      cursor: pointer;
+      padding: 0 4px;
+    }
+
+    .new-msg-alert {
+      display: none;
+      background: #fff3cd;
+      border: 1px solid #ffc107;
+      color: #664d03;
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: bold;
+      margin-bottom: 5px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .control-row {
+      margin-bottom: 5px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      flex-shrink: 0;
+    }
+
+    .control-row label {
+      font-size: 11.5px;
+      font-weight: bold;
+      color: var(--text-main);
+      white-space: nowrap;
+    }
+
+    .control-row select,
+    .control-row input[type="text"] {
+      box-sizing: border-box;
+      padding: 5px 7px;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      background: var(--input-bg);
+      color: var(--text-main);
+      font-size: 12.5px;
+    }
+
+    .search-box {
+      flex: 1;
+      min-width: 110px;
+    }
+
+    .messages {
+      flex: 1;
+      min-height: 180px;
+      overflow-y: auto;
+      border: 1px solid var(--border-color);
+      padding: 10px;
+      margin-bottom: 6px;
+      border-radius: 6px;
+      display: flex;
+      flex-direction: column;
+      background-color: var(--bg-card);
+      background-position: center;
+      background-size: cover;
+      background-repeat: no-repeat;
+      position: relative;
+    }
+
+    .messages.has-bg {
+      box-shadow: inset 0 0 0 2000px var(--bg-overlay);
+    }
+
+    .msg {
+      max-width: 82%;
+      padding: 8px 10px;
+      border-radius: 10px;
+      margin-bottom: 8px;
+      word-wrap: break-word;
+      font-size: var(--chat-font-size);
+      position: relative;
+      z-index: 1;
+    }
+
+    .msg-mine {
+      align-self: flex-end;
+      background: var(--msg-mine-bg);
+      color: var(--msg-mine-text);
+    }
+
+    .msg-other {
+      align-self: flex-start;
+      background: var(--msg-other-bg);
+      color: var(--msg-other-text);
+    }
+
+    .sticker-bubble {
+      font-size: 46px;
+      line-height: 1.15;
+      padding: 4px 2px;
+      text-align: center;
+      user-select: none;
+    }
+
+    .sticker-caption {
+      font-size: 11px;
+      text-align: center;
+      opacity: 0.85;
+      margin-top: 2px;
+    }
+
+    .reply-quote {
+      font-size: 11px;
+      padding: 4px 7px;
+      border-radius: 6px;
+      margin-bottom: 5px;
+      border-left: 3px solid #ffb300;
+      background: rgba(0, 0, 0, 0.14);
+      opacity: 0.95;
+    }
+
+    .msg-other .reply-quote {
+      background: rgba(0, 0, 0, 0.06);
+    }
+
+    .msg-meta {
+      font-size: 11px;
+      margin-bottom: 4px;
+      font-weight: bold;
+      opacity: 0.9;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .msg-actions-inline {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      flex-wrap: wrap;
+    }
+
+    .msg-mini-btn {
+      background: rgba(255, 255, 255, 0.18);
+      color: inherit;
+      border: none;
+      border-radius: 4px;
+      padding: 1px 5px;
+      font-size: 10px;
+      cursor: pointer;
+    }
+
+    .msg-other .msg-mini-btn {
+      background: rgba(0, 0, 0, 0.08);
+    }
+
+    .msg-image {
+      margin-top: 4px;
+      max-width: 240px;
+      max-height: 220px;
+      border-radius: 8px;
+      display: block;
+      object-fit: cover;
+    }
+
+    .msg-audio {
+      margin-top: 4px;
+      max-width: 100%;
+      height: 32px;
+    }
+
+    .file-card {
+      margin-top: 4px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: rgba(0, 0, 0, 0.14);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .msg-other .file-card {
+      background: rgba(0, 0, 0, 0.06);
+    }
+
+    .file-info {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .file-name {
+      font-size: 13px;
+      font-weight: bold;
+      word-break: break-all;
+    }
+
+    .file-size {
+      font-size: 11px;
+      opacity: 0.85;
+    }
+
+    .file-dl-btn {
+      padding: 5px 8px;
+      border: none;
+      border-radius: 6px;
+      background: #0288d1;
+      color: #ffffff;
+      font-size: 11px;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .reactions-row {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 5px;
+      flex-wrap: wrap;
+    }
+
+    .react-pill {
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(0, 0, 0, 0.14);
+      color: inherit;
+      border-radius: 12px;
+      padding: 1px 6px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+
+    .msg-other .react-pill {
+      border-color: rgba(0, 0, 0, 0.14);
+      background: rgba(0, 0, 0, 0.05);
+    }
+
+    .msg-footer {
+      font-size: 10px;
+      margin-top: 4px;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      opacity: 0.88;
+    }
+
+    .reply-preview-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--input-bg);
+      border-left: 3px solid #1976d2;
+      padding: 5px 9px;
+      border-radius: 6px;
+      font-size: 12px;
+      margin-bottom: 5px;
+      flex-shrink: 0;
+    }
+
+    .sticker-drawer {
+      display: none;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      background: var(--input-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 8px;
+      margin-bottom: 5px;
+      flex-shrink: 0;
+    }
+
+    .sticker-item-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 6px 4px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      color: var(--text-main);
+    }
+
+    .sticker-item-btn:active {
+      transform: scale(0.95);
+    }
+
+    .sticker-item-emoji {
+      font-size: 26px;
+      line-height: 1.1;
+    }
+
+    .sticker-item-label {
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+
+    .compose-row {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+      margin-bottom: 5px;
+    }
+
+    .compose-row input {
+      flex: 1;
+      padding: 9px 11px;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      background: var(--input-bg);
+      color: var(--text-main);
+      font-size: 14.5px;
+      min-width: 0;
+    }
+
+    button.btn-send {
+      padding: 9px 14px;
+      border: none;
+      background: #1976d2;
+      color: #ffffff;
+      border-radius: 8px;
+      cursor: pointer;
+      white-space: nowrap;
+      font-size: 13px;
+      font-weight: bold;
+    }
+
+    .media-menu-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 5px 6px;
+      background: var(--input-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      flex-shrink: 0;
+      margin-bottom: 3px;
+    }
+
+    .media-menu-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: bold;
+      white-space: nowrap;
+    }
+
+    .media-menu-btns {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    button.btn-sticker,
+    button.btn-photo,
+    button.btn-file,
+    button.btn-voice {
+      padding: 6px 9px;
+      border: none;
+      color: #ffffff;
+      border-radius: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+      font-size: 11.5px;
+      font-weight: bold;
+    }
+
+    button.btn-sticker { background: #d81b60; }
+    button.btn-photo { background: #6a1b9a; }
+    button.btn-file { background: #00695c; }
+    button.btn-voice { background: #2e7d32; }
+    button.btn-voice.recording { background: #c62828; }
+
+    .send-feedback {
+      font-size: 11px;
+      color: var(--text-muted);
+      min-height: 15px;
+      margin-bottom: 2px;
+      flex-shrink: 0;
+    }
+
+    #musicModal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      z-index: 10002;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      box-sizing: border-box;
+    }
+
+    .music-card {
+      background: var(--bg-card);
+      color: var(--text-main);
+      max-width: 460px;
+      width: 100%;
+      border-radius: 14px;
+      padding: 14px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
+      max-height: 88vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .music-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      gap: 6px;
+    }
+
+    .music-header h4 {
+      margin: 0;
+      font-size: 14.5px;
+      color: #ad1457;
+    }
+
+    .music-close-btn {
+      border: none;
+      background: #455a64;
+      color: #ffffff;
+      border-radius: 6px;
+      padding: 4px 9px;
+      font-size: 11.5px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .music-pick-row {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .music-pick-btn {
+      flex: 1;
+      padding: 8px 10px;
+      border: none;
+      border-radius: 8px;
+      background: #1976d2;
+      color: #ffffff;
+      font-size: 12.5px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .music-clear-list-btn {
+      padding: 8px 10px;
+      border: none;
+      border-radius: 8px;
+      background: #c62828;
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .music-now-box {
+      background: var(--input-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 8px;
+    }
+
+    .music-now-title {
+      font-size: 13.5px;
+      font-weight: bold;
+      margin-bottom: 2px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .music-now-artist {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .music-controls-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .music-controls-row button {
+      flex: 1;
+      padding: 6px 8px;
+      border: none;
+      border-radius: 6px;
+      background: #ad1457;
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .music-controls-row button.secondary {
+      background: #455a64;
+    }
+
+    .music-controls-row button.active-mode {
+      background: #2e7d32;
+    }
+
+    .music-search-input {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 7px 9px;
+      border: 1px solid var(--border-color);
+      border-radius: 7px;
+      background: var(--input-bg);
+      color: var(--text-main);
+      font-size: 12.5px;
+      margin-bottom: 8px;
+    }
+
+    .music-playlist-scroll {
+      flex: 1;
+      overflow-y: auto;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 4px;
+      min-height: 110px;
+    }
+
+    .song-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 8px;
+      border-bottom: 1px solid var(--border-color);
+      cursor: pointer;
+      border-radius: 6px;
+    }
+
+    .song-row:last-child {
+      border-bottom: none;
+    }
+
+    .song-row:hover {
+      background: var(--input-bg);
+    }
+
+    .song-row.playing {
+      background: rgba(173, 20, 87, 0.14);
+      border-left: 3px solid #ad1457;
+    }
+
+    .song-row-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .song-row-title {
+      font-size: 12.5px;
+      font-weight: bold;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .song-row-artist {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .song-row-badge {
+      font-size: 11px;
+      color: #ad1457;
+      font-weight: bold;
+      flex-shrink: 0;
+    }
+
+    .music-status-msg {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 6px;
+      min-height: 15px;
+    }
+
+    #pinScreen {
+      position: fixed;
+      inset: 0;
+      background: #1a1a1a;
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 9999;
+      text-align: center;
+    }
+
+    #pinScreen h3 { margin: 0 0 8px 0; }
+    #pinScreen p { margin: 0 0 14px 0; font-size: 13px; color: #cccccc; }
+
+    #lockNewMsgBadge {
+      display: none;
+      background: #c81e47;
+      color: #ffffff;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: bold;
+      margin-bottom: 12px;
+    }
+
+    #pinInput {
+      width: 160px;
+      padding: 10px;
+      font-size: 18px;
+      text-align: center;
+      letter-spacing: 6px;
+      border-radius: 6px;
+      border: none;
+      margin-bottom: 10px;
+    }
+
+    #pinBtn {
+      padding: 8px 20px;
+      background: #c81e47;
+      color: #ffffff;
+      border: none;
+      border-radius: 6px;
+      font-size: 15px;
+      cursor: pointer;
+    }
+
+    #pinError {
+      color: #ff8a80;
+      font-size: 13px;
+      margin-top: 8px;
+      min-height: 18px;
+    }
+
+    #quickHideScreen {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: #f8f9fa;
+      color: #212529;
+      z-index: 10000;
+      padding: 24px;
+      box-sizing: border-box;
+      flex-direction: column;
+    }
+
+    #quickHideScreen textarea {
+      flex: 1;
+      width: 100%;
+      margin-top: 12px;
+      padding: 12px;
+      border: 1px solid #ced4da;
+      border-radius: 8px;
+      font-size: 14px;
+      box-sizing: border-box;
+      resize: none;
+    }
+
+    #userGuideModal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      z-index: 10001;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      box-sizing: border-box;
+    }
+
+    .guide-card {
+      background: var(--bg-card);
+      color: var(--text-main);
+      max-width: 460px;
+      width: 100%;
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.38);
+      max-height: 88vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .guide-top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .guide-step-badge {
+      font-size: 11px;
+      font-weight: bold;
+      color: #c81e47;
+      background: rgba(200, 30, 71, 0.12);
+      padding: 4px 10px;
+      border-radius: 20px;
+    }
+
+    .guide-audio-controls {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .guide-voice-btn {
+      border: none;
+      border-radius: 16px;
+      padding: 4px 10px;
+      font-size: 11px;
+      font-weight: bold;
+      color: #ffffff;
+      background: #2e7d32;
+      cursor: pointer;
+    }
+
+    .guide-voice-btn.speaking {
+      background: #c62828;
+    }
+
+    .guide-skip-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 12px;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+
+    .guide-voice-status {
+      font-size: 11px;
+      color: var(--text-muted);
+      min-height: 15px;
+      margin-bottom: 6px;
+    }
+
+    .guide-hero-box {
+      background: linear-gradient(135deg, rgba(200, 30, 71, 0.12), rgba(25, 118, 210, 0.12));
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .guide-hero-title {
+      margin: 0 0 4px 0;
+      font-size: 16px;
+      font-weight: bold;
+      color: var(--text-main);
+    }
+
+    .guide-hero-sub {
+      margin: 0;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    .guide-body-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding-right: 2px;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .guide-feature-item {
+      background: var(--input-bg);
+      border-left: 3px solid #1976d2;
+      border-radius: 6px;
+      padding: 8px 10px;
+      margin-bottom: 8px;
+    }
+
+    .guide-feature-item strong {
+      display: block;
+      margin-bottom: 2px;
+      font-size: 13px;
+    }
+
+    .guide-dots {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      margin: 12px 0 10px 0;
+    }
+
+    .guide-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--border-color);
+      cursor: pointer;
+      border: none;
+      padding: 0;
+    }
+
+    .guide-dot.active {
+      width: 20px;
+      border-radius: 8px;
+      background: #c81e47;
+    }
+
+    .guide-nav-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .guide-btn-prev,
+    .guide-btn-next {
+      flex: 1;
+      padding: 9px 12px;
+      border: none;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .guide-btn-prev {
+      background: var(--input-bg);
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+    }
+
+    .guide-btn-next {
+      background: #c81e47;
+      color: #ffffff;
+    }
+  </style>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+</head>
+<body>
+  <div id="pinScreen">
+    <h3>မင်းအတွက်သာ</h3>
+    <div id="lockNewMsgBadge"></div>
+    <p>PIN နံပါတ် ရိုက်ထည့်ပါ</p>
+    <input type="password" id="pinInput" maxlength="6" inputmode="numeric" placeholder="••••••">
+    <button id="pinBtn" onclick="unlockApp()">ဖွင့်မယ်</button>
+    <div id="pinError"></div>
+  </div>
+
+  <div id="quickHideScreen">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <strong>ကိုယ်ပိုင်မှတ်စု (Notes)</strong>
+      <button onclick="restoreFromQuickHide()" style="padding:6px 12px;border:none;border-radius:6px;background:#37474f;color:#fff;cursor:pointer;">ပြန်ဖွင့်မယ်</button>
+    </div>
+    <textarea placeholder="မှတ်စုများ ရေးမှတ်ရန်...">နေ့စဉ်လုပ်ဆောင်ရန် မှတ်စုများ...</textarea>
+  </div>
+
+  <div id="musicModal">
+    <div class="music-card">
+      <div class="music-header">
+        <h4>🎵 ဖုန်း/စက်ထဲက သီချင်းများ</h4>
+        <button type="button" class="music-close-btn" onclick="closeMusicModal()">ပိတ်မည် (နောက်ခံဆက်ဖွင့်)</button>
+      </div>
+
+      <input type="file" id="localSongsPicker" accept="audio/*,.mp3,.m4a,.wav,.ogg" multiple style="display:none;" onchange="handleLocalSongsSelected(event)">
+
+      <div class="music-pick-row">
+        <button type="button" class="music-pick-btn" onclick="triggerLocalSongsPicker()">📂 ဖုန်းထဲက သီချင်းရွေးမယ် (အများအပြား ရွေးနိုင်သည်)</button>
+        <button type="button" class="music-clear-list-btn" onclick="clearLocalPlaylist()">ရှင်းမည်</button>
+      </div>
+
+      <div class="music-now-box">
+        <div class="music-now-title" id="musicNowTitle">သီချင်း ရွေးချယ်ပါ</div>
+        <div class="music-now-artist" id="musicNowArtist">“ဖုန်းထဲက သီချင်းရွေးမယ်” ခလုတ်ကို နှိပ်၍ ကိုယ့်ဖုန်းထဲက သီချင်းများ ရွေးထည့်ပါ</div>
+        <audio id="bgAudioPlayer" controls preload="metadata" style="width:100%;height:34px;"></audio>
+        <div class="music-controls-row">
+          <button type="button" onclick="playPrevSong()">⏮ ရှေ့ပုဒ်</button>
+          <button type="button" id="musicPlayPauseBtn" onclick="togglePlayPauseSong()">▶ ဖွင့်မည်</button>
+          <button type="button" onclick="playNextSong()">⏭ နောက်ပုဒ်</button>
+          <button type="button" id="musicLoopBtn" class="secondary active-mode" onclick="toggleMusicAutoNext()">🔁 ဆက်တိုက်</button>
+        </div>
+      </div>
+
+      <input type="text" class="music-search-input" id="musicSearchInput" placeholder="🔍 ရွေးထားသော သီချင်းအမည် ရှာရန်..." oninput="renderMusicPlaylist()">
+
+      <div class="music-playlist-scroll" id="musicPlaylistList"></div>
+      <div class="music-status-msg" id="musicStatusMsg"></div>
+    </div>
+  </div>
+
+  <div id="userGuideModal">
+    <div class="guide-card">
+      <div class="guide-top-bar">
+        <span class="guide-step-badge" id="guideStepBadge">ကဏ္ဍ ၁ / ၃</span>
+        <div class="guide-audio-controls">
+          <button type="button" class="guide-voice-btn" id="guideVoiceBtn" onclick="toggleGuideNarration()">🔊 နားထောင်မယ်</button>
+          <button type="button" class="guide-skip-btn" onclick="closeUserGuide()">ကျော်သွားမယ်</button>
+        </div>
+      </div>
+
+      <div class="guide-voice-status" id="guideVoiceStatus"></div>
+
+      <div class="guide-hero-box">
+        <h4 class="guide-hero-title" id="guideTitle"></h4>
+        <p class="guide-hero-sub" id="guideSubtitle"></p>
+      </div>
+
+      <div class="guide-body-scroll" id="guideBody"></div>
+
+      <div class="guide-dots" id="guideDots"></div>
+
+      <div class="guide-nav-row">
+        <button type="button" class="guide-btn-prev" id="guidePrevBtn" onclick="prevGuideSlide()">← နောက်သို့</button>
+        <button type="button" class="guide-btn-next" id="guideNextBtn" onclick="nextGuideSlide()">ရှေ့သို့ →</button>
+      </div>
+    </div>
+  </div>
+
+  <input type="file" id="bgFileInput" accept="image/*" style="display:none;" onchange="handleBgFileSelected(event)">
+  <input type="file" id="photoFileInput" accept="image/*" style="display:none;" onchange="handlePhotoFileSelected(event)">
+  <input type="file" id="docFileInput" accept=".doc,.docx,.txt,.pdf,.xls,.xlsx,.csv,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/pdf,text/plain" style="display:none;" onchange="handleDocFileSelected(event)">
+
+  <div class="chat-box" id="mainApp" style="display:none;">
+    <div class="header-row">
+      <div class="header-left">
+        <img src="7124.jpg" alt="Logo" style="width:24px;height:24px;border-radius:50%;object-fit:cover;object-position:center 35%;">
+        <h3>မင်းအတွက်သာ</h3>
+      </div>
+      <div class="header-actions">
+        <button class="btn-small btn-music" onclick="openMusicModal()">🎵 သီချင်း</button>
+        <button class="btn-small btn-guide" onclick="openUserGuide(0)">❓ လမ်းညွှန်</button>
+        <button class="btn-small btn-bg" onclick="triggerBgPicker()">နောက်ခံ</button>
+        <button class="btn-small btn-font" onclick="changeFontSize(-2)">A-</button>
+        <button class="btn-small btn-font" onclick="resetFontSize()">A</button>
+        <button class="btn-small btn-font" onclick="changeFontSize(2)">A+</button>
+        <button class="btn-small btn-theme" onclick="toggleDarkMode()">Dark</button>
+        <button class="btn-small btn-del-read" onclick="deleteReadMessages()">ဖတ်ပြီးဖျက်</button>
+        <button class="btn-small btn-clear" onclick="clearAllMessages()">အကုန်ရှင်း</button>
+        <button class="btn-small btn-hide" onclick="activateQuickHide()">ဖျောက်</button>
+        <button class="btn-small btn-lock" onclick="lockApp()">Lock</button>
+      </div>
+    </div>
+
+    <div class="mini-music-bar" id="miniMusicBar">
+      <div class="mini-music-title" id="miniMusicTitle" onclick="openMusicModal()">🎵 သီချင်း နားထောင်နေသည်</div>
+      <div class="mini-music-ctrls">
+        <button type="button" onclick="playPrevSong()">⏮</button>
+        <button type="button" id="miniPlayPauseBtn" onclick="togglePlayPauseSong()">⏸</button>
+        <button type="button" onclick="playNextSong()">⏭</button>
+        <button type="button" onclick="stopAndCloseMusic()" style="background:#455a64;">✕</button>
+      </div>
+    </div>
+
+    <div class="status-row">
+      <div class="partner-status partner-offline" id="partnerStatus">တစ်ဖက်အခြေအနေ စောင့်ကြည့်နေသည်...</div>
+      <div class="typing-bar" id="typingStatus"></div>
+    </div>
+
+    <div class="pinned-bar" id="pinnedBar">
+      <div class="pinned-text" id="pinnedText" onclick="scrollToPinnedMessage()"></div>
+      <button class="unpin-btn" onclick="unpinMessage()" title="ဖြုတ်မည်">×</button>
+    </div>
+
+    <div class="new-msg-alert" id="newMsgBanner" onclick="dismissNewAlert()">
+      စာအသစ် ရောက်နေပါသည် (နှိပ်၍ ကြည့်ပါ)
+    </div>
+
+    <div class="control-row">
+      <label for="userName">အသုံးပြုသူ :</label>
+      <select id="userName" onchange="onUserChange()">
+        <option value="ကျွန်တော်">ကျွန်တော်</option>
+        <option value="သူမ">သူမ</option>
+      </select>
+
+      <span class="route-badge" id="autoRouteStatus">🟡 အခန်း ၁ ချိတ်ဆက်နေသည်...</span>
+
+      <input type="text" class="search-box" id="searchInput" placeholder="🔍 စာရှာရန်..." oninput="reRenderAllMessages()">
+    </div>
+
+    <div class="messages" id="messages" onclick="dismissNewAlert()"></div>
+
+    <div class="reply-preview-bar" id="replyPreviewBar">
+      <span id="replyPreviewText"></span>
+      <button onclick="clearReplyTarget()" style="background:none;border:none;color:inherit;font-weight:bold;cursor:pointer;">×</button>
+    </div>
+
+    <div class="sticker-drawer" id="stickerDrawer"></div>
+
+    <div class="compose-row">
+      <input type="text" id="msgInput" placeholder="စာရိုက်မယ်...">
+      <button type="button" class="btn-send" onclick="sendMsg()">စာပို့မယ်</button>
+    </div>
+
+    <div class="media-menu-row">
+      <span class="media-menu-label">မီနူး</span>
+      <div class="media-menu-btns">
+        <button type="button" class="btn-sticker" onclick="toggleStickerDrawer()">😊 စတေကာ</button>
+        <button type="button" class="btn-photo" onclick="triggerPhotoPicker()">🖼 ပုံ</button>
+        <button type="button" class="btn-file" onclick="triggerDocFilePicker()">📎 ဖိုင်</button>
+        <button type="button" class="btn-voice" id="voiceBtn" onclick="toggleVoiceRecording()">🎤 အသံ</button>
+      </div>
+    </div>
+
+    <div class="send-feedback" id="sendFeedback"></div>
+  </div>
+
+  <script>
+    const APP_PIN = "433972";
+    const QUEUE_KEY = "min_a_twat_thar_queue_v2";
+    const ROLE_KEY = "min_a_twat_thar_role_v1";
+    const SHARD_KEY = "min_a_twat_thar_shard_v1";
+    const THEME_KEY = "min_a_twat_thar_theme_v1";
+    const FONT_KEY = "min_a_twat_thar_font_v1";
+    const GUIDE_SEEN_KEY = "min_a_twat_thar_guide_seen_v4";
+    const BG_KEY = "min_a_twat_thar_bg_v1";
+    const ONE_HOUR_MS = 60 * 60 * 1000;
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyA7HEDOOiMfvzL_keq_X6fHlNGbiRnTmzk",
+      authDomain: "my-chat-app-3225a.firebaseapp.com",
+      databaseURL: "https://my-chat-app-3225a-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "my-chat-app-3225a",
+      storageBucket: "my-chat-app-3225a.firebasestorage.app",
+      messagingSenderId: "937850763046",
+      appId: "1:937850763046:web:b9444a77af445fa59533e7"
+    };
+
+    const STICKERS = [
+      { emoji: "❤️", label: "ချစ်တယ်" },
+      { emoji: "😘", label: "အနမ်း" },
+      { emoji: "🥰", label: "ကြည်နူး" },
+      { emoji: "😂", label: "ရယ်တယ်" },
+      { emoji: "😢", label: "ဝမ်းနည်း" },
+      { emoji: "🥺", label: "တောင်းဆို" },
+      { emoji: "🙏", label: "ကျေးဇူး" },
+      { emoji: "✨", label: "လှပ" }
+    ];
+
+    let db = null;
+    let messagesRef = null;
+    let presenceRef = null;
+    let typingRef = null;
+    let pinRef = null;
+
+    const allMessagesMap = new Map();
+    let pinnedMsgId = null;
+    let replyTarget = null;
+    let isUnlocked = false;
+    let isConnected = false;
+    let typingTimeout = null;
+    let mediaRecorder = null;
+    let audioChunks = [];
+    let isRecording = false;
+    let isFlushingQueue = false;
+
+    let playlist = [];
+    let currentSongIndex = -1;
+    let autoNextSong = true;
+
+    const GUIDE_SLIDES = [
+      {
+        badge: "ကဏ္ဍ ၁ / ၃",
+        title: "မင်းအတွက်သာ — နှစ်ဦးတည်း စာပို့စနစ်",
+        subtitle: "အခန်း ၁ (proj1) မှတစ်ဆင့် ၁ နာရီပြည့်လျှင် အလိုလို ရှင်းလင်းပေးသော သီးသန့် စာပို့စနစ်",
+        items: [
+          { title: "စာပို့ / စာဖတ်ခြင်း", desc: "«ကျွန်တော်» သို့မဟုတ် «သူမ» ရွေးပြီး စာရိုက်ပို့နိုင်သည်။ လိုင်းခဏပျက်လျှင် Queue ထဲ သိမ်းပြီး ပြန်ရမှ အလိုလို ပို့ပေးသည်။" },
+          { title: "၁ နာရီ အော်တိုဖျက်စနစ်", desc: "ပို့ပြီး ၁ နာရီ ကျော်သွားသော စာနှင့် ဖိုင်များကို အလိုလို ဖျက်ပေးသည်။" }
+        ]
+      },
+      {
+        badge: "ကဏ္ဍ ၂ / ၃",
+        title: "ဖုန်းတွင်း သီချင်းဖွင့်စနစ် & Offline",
+        subtitle: "အင်တာနက်မရချိန်မှာပင် PIN Lock၊ UI နှင့် ဖုန်းထဲက သီချင်းများကို ဖွင့်သုံးနိုင်သည်",
+        items: [
+          { title: "Local Music Player", desc: "«🎵 သီချင်း» ခလုတ်မှတစ်ဆင့် ဖုန်း/စက်ထဲက သီချင်းများ ရွေးပြီး Mini Player ဖြင့် နောက်ခံဆက်ဖွင့်နိုင်သည်။" },
+          { title: "Offline Mode", desc: "Service Worker (`sw.js`) ကြောင့် လိုင်းပြတ်နေချိန် အက်ပ်မျက်နှာပြင် ဆက်ပွင့်နေမည်။" }
+        ]
+      },
+      {
+        badge: "ကဏ္ဍ ၃ / ၃",
+        title: "လုံခြုံရေးနှင့် မျက်နှာပြင် ချိန်ညှိမှု",
+        subtitle: "PIN Lock၊ Quick Hide၊ Dark Mode နှင့် စာလုံးအရွယ်အစား ချိန်ညှိနိုင်မှု",
+        items: [
+          { title: "PIN & Quick Hide", desc: "«Lock» ဖြင့် PIN ပြန်ခံနိုင်ပြီး «ဖျောက်» ဖြင့် မှတ်စုစာမျက်နှာသို့ ချက်ချင်း ပြောင်းနိုင်သည်။" },
+          { title: "စတေကာ / ပုံ / ဖိုင် / အသံ", desc: "အောက်ဘား မီနူးမှတစ်ဆင့် စတေကာ၊ ပုံ၊ စာရွက်စာတမ်းနှင့် အသံဖိုင်များ ပို့နိုင်သည်။" }
+        ]
+      }
+    ];
+    let currentGuideSlide = 0;
+    let isNarratingGuide = false;
+
+    function initApp() {
+      applySavedPreferences();
+      registerServiceWorker();
+      renderStickerDrawer();
+      setupAudioListeners();
+      initFirebase();
+      updateRouteBadge();
+
+      document.getElementById("msgInput").addEventListener("keydown", (e) => {
+        if (e.key === "Enter" && !e.shiftKey) {
+          e.preventDefault();
+          sendMsg();
+        } else {
+          notifyTyping();
+        }
+      });
+
+      document.getElementById("pinInput").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          unlockApp();
+        }
+      });
+
+      window.addEventListener("online", () => {
+        updateRouteBadge();
+        flushQueuedMessages();
+      });
+
+      window.addEventListener("offline", () => {
+        updateRouteBadge();
+      });
+
+      setInterval(() => {
+        cleanupExpiredMessages();
+        flushQueuedMessages();
+      }, 30000);
+    }
+
+    function registerServiceWorker() {
+      if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.register("sw.js").catch(() => {});
+      }
+    }
+
+    function applySavedPreferences() {
+      if (localStorage.getItem(THEME_KEY) === "dark") {
+        document.body.classList.add("dark-mode");
+      }
+      const savedFont = parseInt(localStorage.getItem(FONT_KEY) || "15", 10);
+      if (!Number.isNaN(savedFont)) {
+        document.documentElement.style.setProperty("--chat-font-size", `${savedFont}px`);
+      }
+      const savedRole = localStorage.getItem(ROLE_KEY);
+      if (savedRole) {
+        document.getElementById("userName").value = savedRole;
+      }
+      const savedBg = localStorage.getItem(BG_KEY);
+      if (savedBg) {
+        const msgBox = document.getElementById("messages");
+        msgBox.style.backgroundImage = `url("${savedBg}")`;
+        msgBox.classList.add("has-bg");
+      }
+    }
+
+    function initFirebase() {
+      if (!window.firebase || !firebaseConfig.apiKey || firebaseConfig.apiKey.startsWith("YOUR_")) {
+        setFeedback("⚠️ Firebase Config ကို index.html ထဲတွင် ဖြည့်သွင်းရန် လိုအပ်ပါသည်။");
+        updateRouteBadge(false);
+        return;
+      }
+
+      try {
+        if (!firebase.apps.length) {
+          firebase.initializeApp(firebaseConfig);
+        }
+        db = firebase.database();
+        const shard = localStorage.getItem(SHARD_KEY) || "proj1";
+        messagesRef = db.ref(`${shard}/messages`);
+        presenceRef = db.ref(`${shard}/presence`);
+        typingRef = db.ref(`${shard}/typing`);
+        pinRef = db.ref(`${shard}/pinned`);
+
+        const connectedRef = db.ref(".info/connected");
+        connectedRef.on("value", (snap) => {
+          isConnected = Boolean(snap.val());
+          updateRouteBadge(isConnected);
+          updatePresenceStatus();
+          if (isConnected) {
+            flushQueuedMessages();
+          }
+        });
+
+        setupMessageListeners();
+        setupPresenceAndTyping();
+        setupPinnedListener();
+      } catch (err) {
+        console.error("Firebase init error:", err);
+        setFeedback("❌ Firebase ချိတ်ဆက်မှု အမှား: " + (err.message || err));
+        updateRouteBadge(false);
+      }
+    }
+
+    function setupMessageListeners() {
+      if (!messagesRef) return;
+
+      messagesRef.on("child_added", (snap) => {
+        const val = snap.val();
+        if (!val) return;
+        const msg = { ...val, key: snap.key, id: val.id || snap.key };
+        if (isExpired(msg)) {
+          snap.ref.remove().catch(() => {});
+          return;
+        }
+        allMessagesMap.set(msg.id, msg);
+        reRenderAllMessages();
+        handleIncomingAlert(msg);
+      });
+
+      messagesRef.on("child_changed", (snap) => {
+        const val = snap.val();
+        if (!val) return;
+        const msg = { ...val, key: snap.key, id: val.id || snap.key };
+        if (isExpired(msg)) {
+          allMessagesMap.delete(msg.id);
+          snap.ref.remove().catch(() => {});
+        } else {
+          allMessagesMap.set(msg.id, msg);
+        }
+        reRenderAllMessages();
+      });
+
+      messagesRef.on("child_removed", (snap) => {
+        const key = snap.key;
+        for (const [id, m] of allMessagesMap.entries()) {
+          if (m.key === key || id === key) {
+            allMessagesMap.delete(id);
+            break;
+          }
+        }
+        reRenderAllMessages();
+      });
+    }
+
+    function setupPresenceAndTyping() {
+      if (!presenceRef || !typingRef) return;
+
+      presenceRef.on("value", (snap) => {
+        const data = snap.val() || {};
+        const currentUser = getCurrentUser();
+        const partner = currentUser === "ကျွန်တော်" ? "သူမ" : "ကျွန်တော်";
+        const partnerData = data[partner];
+        const statusEl = document.getElementById("partnerStatus");
+
+        if (partnerData && partnerData.online) {
+          statusEl.textContent = `🟢 ${partner} အွန်လိုင်းရှိနေသည်`;
+          statusEl.classList.remove("partner-offline");
+        } else {
+          const lastSeen = partnerData && partnerData.lastSeen ? formatTime(partnerData.lastSeen) : "";
+          statusEl.textContent = lastSeen
+            ? `⚪ ${partner} အော့ဖ်လိုင်း (${lastSeen})`
+            : `⚪ ${partner} အော့ဖ်လိုင်း`;
+          statusEl.classList.add("partner-offline");
+        }
+      });
+
+      typingRef.on("value", (snap) => {
+        const data = snap.val() || {};
+        const currentUser = getCurrentUser();
+        const typingBar = document.getElementById("typingStatus");
+        const typers = Object.entries(data)
+          .filter(([user, info]) => user !== currentUser && info && info.typing && (Date.now() - (info.at || 0) < 5000))
+          .map(([user]) => user);
+
+        if (typers.length > 0) {
+          typingBar.innerHTML = `<span class="typing-pill">✍️ ${typers.join(", ")} စာရိုက်နေသည်...</span>`;
+        } else {
+          typingBar.innerHTML = "";
+        }
+      });
+    }
+
+    function setupPinnedListener() {
+      if (!pinRef) return;
+      pinRef.on("value", (snap) => {
+        const val = snap.val();
+        const bar = document.getElementById("pinnedBar");
+        const textEl = document.getElementById("pinnedText");
+        if (val && val.msgId && val.preview) {
+          pinnedMsgId = val.msgId;
+          textEl.textContent = `📌 ${val.preview}`;
+          bar.style.display = "flex";
+        } else {
+          pinnedMsgId = null;
+          bar.style.display = "none";
+        }
+      });
+    }
+
+    function updatePresenceStatus() {
+      if (!presenceRef) return;
+      const user = getCurrentUser();
+      const userRef = presenceRef.child(user);
+      if (isConnected && isUnlocked) {
+        userRef.set({ online: true, lastSeen: Date.now() }).catch(() => {});
+        userRef.onDisconnect().set({ online: false, lastSeen: Date.now() }).catch(() => {});
+      }
+    }
+
+    function notifyTyping() {
+      if (!typingRef || !isConnected) return;
+      const user = getCurrentUser();
+      typingRef.child(user).set({ typing: true, at: Date.now() }).catch(() => {});
+      clearTimeout(typingTimeout);
+      typingTimeout = setTimeout(() => {
+        typingRef.child(user).set({ typing: false, at: Date.now() }).catch(() => {});
+      }, 2500);
+    }
+
+    function updateRouteBadge(connected = isConnected) {
+      const badge = document.getElementById("autoRouteStatus");
+      const shard = localStorage.getItem(SHARD_KEY) || "proj1";
+      const roomLabel = shard === "proj1" ? "အခန်း ၁" : shard;
+
+      badge.classList.remove("connected", "disconnected");
+      if (!navigator.onLine) {
+        badge.textContent = `🔴 ${roomLabel} အင်တာနက်မရှိပါ (Offline)`;
+        badge.classList.add("disconnected");
+      } else if (connected) {
+        badge.textContent = `🟢 ${roomLabel} ချိတ်ဆက်ပြီး`;
+        badge.classList.add("connected");
+      } else {
+        badge.textContent = `🔴 ${roomLabel} ပြတ်တောက်နေသည်`;
+        badge.classList.add("disconnected");
+      }
+    }
+
+    function getCurrentUser() {
+      return document.getElementById("userName").value || "ကျွန်တော်";
+    }
+
+    function onUserChange() {
+      localStorage.setItem(ROLE_KEY, getCurrentUser());
+      updatePresenceStatus();
+      reRenderAllMessages();
+    }
+
+    function setFeedback(text) {
+      document.getElementById("sendFeedback").textContent = text || "";
+    }
+
+    function isExpired(msg) {
+      if (!msg || !msg.timestamp) return false;
+      return (Date.now() - msg.timestamp) >= ONE_HOUR_MS;
+    }
+
+    function createMessagePayload(type, content, extra = {}) {
+      const sender = getCurrentUser();
+      const now = Date.now();
+      return {
+        id: `msg_${now}_${Math.random().toString(36).slice(2, 8)}`,
+        sender,
+        type,
+        text: type === "text" ? content : "",
+        sticker: type === "sticker" ? extra.sticker : "",
+        stickerLabel: type === "sticker" ? extra.stickerLabel : "",
+        imageData: type === "image" ? extra.imageData : "",
+        audioData: type === "audio" ? extra.audioData : "",
+        fileData: type === "file" ? extra.fileData : "",
+        fileName: type === "file" ? extra.fileName : "",
+        fileSize: type === "file" ? extra.fileSize : "",
+        replyTo: replyTarget ? { ...replyTarget } : null,
+        reactions: {},
+        seen: false,
+        timestamp: now
+      };
+    }
+
+    async function sendMsg() {
+      const input = document.getElementById("msgInput");
+      const text = input.value.trim();
+      if (!text) return;
+
+      const payload = createMessagePayload("text", text);
+      input.value = "";
+      clearReplyTarget();
+      await dispatchMessage(payload);
+    }
+
+    async function sendSticker(stickerObj) {
+      const payload = createMessagePayload("sticker", "", {
+        sticker: stickerObj.emoji,
+        stickerLabel: stickerObj.label
+      });
+      document.getElementById("stickerDrawer").style.display = "none";
+      await dispatchMessage(payload);
+    }
+
+    async function dispatchMessage(payload) {
+      allMessagesMap.set(payload.id, { ...payload, pending: !isConnected });
+      reRenderAllMessages();
+
+      if (messagesRef && isConnected && navigator.onLine) {
+        try {
+          await messagesRef.child(payload.id).set(payload);
+          const item = allMessagesMap.get(payload.id);
+          if (item) {
+            item.pending = false;
+            allMessagesMap.set(payload.id, item);
+            reRenderAllMessages();
+          }
+          setFeedback("✅ စာပို့ပြီးပါပြီ");
+          return;
+        } catch (err) {
+          console.error("Send error:", err);
+        }
+      }
+
+      enqueueMessage(payload);
+      setFeedback("⏳ ချိတ်ဆက်မှု နှောင့်နှေးနေသဖြင့် Queue ထဲ သိမ်းထားသည် (လိုင်းရလျှင် ပို့ပေးမည်)");
+    }
+
+    function enqueueMessage(payload) {
+      const queue = getQueue();
+      if (!queue.some((q) => q.id === payload.id)) {
+        queue.push(payload);
+        localStorage.setItem(QUEUE_KEY, JSON.stringify(queue));
+      }
+    }
+
+    function getQueue() {
+      try {
+        return JSON.parse(localStorage.getItem(QUEUE_KEY) || "[]");
+      } catch {
+        return [];
+      }
+    }
+
+    async function flushQueuedMessages() {
+      if (isFlushingQueue || !messagesRef || !isConnected || !navigator.onLine) return;
+      const queue = getQueue();
+      if (queue.length === 0) return;
+
+      isFlushingQueue = true;
+      const remaining = [];
+
+      for (const item of queue) {
+        if (isExpired(item)) continue;
+        try {
+          await messagesRef.child(item.id).set(item);
+          const existing = allMessagesMap.get(item.id);
+          if (existing) {
+            existing.pending = false;
+            allMessagesMap.set(item.id, existing);
+          }
+        } catch {
+          remaining.push(item);
+        }
+      }
+
+      localStorage.setItem(QUEUE_KEY, JSON.stringify(remaining));
+      isFlushingQueue = false;
+      reRenderAllMessages();
+      if (remaining.length === 0) {
+        setFeedback("✅ သိမ်းထားသော စာများ အားလုံး ပို့ပြီးပါပြီ");
+      }
+    }
+
+    function cleanupExpiredMessages() {
+      let changed = false;
+      for (const [id, msg] of allMessagesMap.entries()) {
+        if (isExpired(msg)) {
+          allMessagesMap.delete(id);
+          changed = true;
+          if (messagesRef && msg.key) {
+            messagesRef.child(msg.key).remove().catch(() => {});
+          }
+        }
+      }
+      if (changed) {
+        reRenderAllMessages();
+      }
+    }
+
+    function reRenderAllMessages() {
+      const container = document.getElementById("messages");
+      const query = (document.getElementById("searchInput").value || "").trim().toLowerCase();
+      const currentUser = getCurrentUser();
+
+      const items = Array.from(allMessagesMap.values())
+        .filter((m) => !isExpired(m))
+        .sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0))
+        .filter((m) => {
+          if (!query) return true;
+          const hay = `${m.text || ""} ${m.stickerLabel || ""} ${m.fileName || ""} ${m.sender || ""}`.toLowerCase();
+          return hay.includes(query);
+        });
+
+      container.innerHTML = "";
+
+      for (const msg of items) {
+        const isMine = msg.sender === currentUser;
+        if (!isMine && !msg.seen && messagesRef && msg.key && isUnlocked) {
+          messagesRef.child(msg.key).child("seen").set(true).catch(() => {});
+        }
+
+        const bubble = document.createElement("div");
+        bubble.className = `msg ${isMine ? "msg-mine" : "msg-other"}`;
+        bubble.dataset.msgId = msg.id;
+
+        if (msg.replyTo) {
+          const quote = document.createElement("div");
+          quote.className = "reply-quote";
+          quote.textContent = `↩ ${msg.replyTo.sender}: ${msg.replyTo.preview}`;
+          bubble.appendChild(quote);
+        }
+
+        const meta = document.createElement("div");
+        meta.className = "msg-meta";
+
+        const senderSpan = document.createElement("span");
+        senderSpan.textContent = msg.sender || "အမည်မသိ";
+        meta.appendChild(senderSpan);
+
+        const actions = document.createElement("div");
+        actions.className = "msg-actions-inline";
+
+        const replyBtn = document.createElement("button");
+        replyBtn.className = "msg-mini-btn";
+        replyBtn.textContent = "ပြန်ဖြေ";
+        replyBtn.onclick = (e) => {
+          e.stopPropagation();
+          setReplyTarget(msg);
+        };
+        actions.appendChild(replyBtn);
+
+        const pinBtn = document.createElement("button");
+        pinBtn.className = "msg-mini-btn";
+        pinBtn.textContent = "Pin";
+        pinBtn.onclick = (e) => {
+          e.stopPropagation();
+          pinMessage(msg);
+        };
+        actions.appendChild(pinBtn);
+
+        const reactBtn = document.createElement("button");
+        reactBtn.className = "msg-mini-btn";
+        reactBtn.textContent = "❤️";
+        reactBtn.onclick = (e) => {
+          e.stopPropagation();
+          toggleReaction(msg, "❤️");
+        };
+        actions.appendChild(reactBtn);
+
+        const delBtn = document.createElement("button");
+        delBtn.className = "msg-mini-btn";
+        delBtn.textContent = "ဖျက်";
+        delBtn.onclick = (e) => {
+          e.stopPropagation();
+          deleteSingleMessage(msg);
+        };
+        actions.appendChild(delBtn);
+
+        meta.appendChild(actions);
+        bubble.appendChild(meta);
+
+        if (msg.type === "sticker") {
+          const st = document.createElement("div");
+          st.className = "sticker-bubble";
+          st.textContent = msg.sticker;
+          bubble.appendChild(st);
+          if (msg.stickerLabel) {
+            const cap = document.createElement("div");
+            cap.className = "sticker-caption";
+            cap.textContent = msg.stickerLabel;
+            bubble.appendChild(cap);
+          }
+        } else if (msg.type === "image" && msg.imageData) {
+          const img = document.createElement("img");
+          img.className = "msg-image";
+          img.src = msg.imageData;
+          img.alt = "ပုံ";
+          bubble.appendChild(img);
+        } else if (msg.type === "audio" && msg.audioData) {
+          const aud = document.createElement("audio");
+          aud.className = "msg-audio";
+          aud.controls = true;
+          aud.src = msg.audioData;
+          bubble.appendChild(aud);
+        } else if (msg.type === "file" && msg.fileData) {
+          const card = document.createElement("div");
+          card.className = "file-card";
+          const info = document.createElement("div");
+          info.className = "file-info";
+          const fname = document.createElement("span");
+          fname.className = "file-name";
+          fname.textContent = msg.fileName || "ဖိုင်";
+          const fsize = document.createElement("span");
+          fsize.className = "file-size";
+          fsize.textContent = msg.fileSize || "";
+          info.appendChild(fname);
+          info.appendChild(fsize);
+
+          const dlBtn = document.createElement("button");
+          dlBtn.className = "file-dl-btn";
+          dlBtn.textContent = "ဒေါင်းလုဒ်";
+          dlBtn.onclick = () => downloadBase64File(msg.fileData, msg.fileName || "file");
+
+          card.appendChild(info);
+          card.appendChild(dlBtn);
+          bubble.appendChild(card);
+        } else {
+          const body = document.createElement("div");
+          body.textContent = msg.text || "";
+          bubble.appendChild(body);
+        }
+
+        if (msg.reactions && Object.keys(msg.reactions).length > 0) {
+          const rRow = document.createElement("div");
+          rRow.className = "reactions-row";
+          for (const [emoji, users] of Object.entries(msg.reactions)) {
+            const count = Array.isArray(users) ? users.length : Object.keys(users || {}).length;
+            if (count > 0) {
+              const pill = document.createElement("span");
+              pill.className = "react-pill";
+              pill.textContent = `${emoji} ${count}`;
+              rRow.appendChild(pill);
+            }
+          }
+          bubble.appendChild(rRow);
+        }
+
+        const footer = document.createElement("div");
+        footer.className = "msg-footer";
+        const timeStr = formatTime(msg.timestamp);
+        const statusText = msg.pending
+          ? "⏳ ပို့နေဆဲ..."
+          : isMine
+            ? (msg.seen ? "✓✓ ဖတ်ပြီး" : "✓ ပို့ပြီး")
+            : "";
+        footer.innerHTML = `<span>${timeStr}</span><span>${statusText}</span>`;
+        bubble.appendChild(footer);
+
+        container.appendChild(bubble);
+      }
+
+      container.scrollTop = container.scrollHeight;
+    }
+
+    function formatTime(ts) {
+      if (!ts) return "";
+      const d = new Date(ts);
+      return d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    }
+
+    function handleIncomingAlert(msg) {
+      const currentUser = getCurrentUser();
+      if (msg.sender === currentUser) return;
+      if (!isUnlocked) {
+        const badge = document.getElementById("lockNewMsgBadge");
+        badge.textContent = `📩 ${msg.sender} ထံမှ စာအသစ် ရောက်နေသည်`;
+        badge.style.display = "inline-block";
+      } else if (document.hidden) {
+        document.getElementById("newMsgBanner").style.display = "block";
+      }
+    }
+
+    function dismissNewAlert() {
+      document.getElementById("newMsgBanner").style.display = "none";
+    }
+
+    function setReplyTarget(msg) {
+      const preview = msg.type === "sticker"
+        ? `${msg.sticker} ${msg.stickerLabel || ""}`
+        : msg.type === "image"
+          ? "🖼 ဓာတ်ပုံ"
+          : msg.type === "audio"
+            ? "🎤 အသံဖိုင်"
+            : msg.type === "file"
+              ? `📎 ${msg.fileName || "ဖိုင်"}`
+              : (msg.text || "").slice(0, 50);
+
+      replyTarget = { id: msg.id, sender: msg.sender, preview };
+      document.getElementById("replyPreviewText").textContent = `↩ ${msg.sender}: ${preview}`;
+      document.getElementById("replyPreviewBar").style.display = "flex";
+      document.getElementById("msgInput").focus();
+    }
+
+    function clearReplyTarget() {
+      replyTarget = null;
+      document.getElementById("replyPreviewBar").style.display = "none";
+    }
+
+    function pinMessage(msg) {
+      if (!pinRef) return;
+      const preview = msg.text || msg.sticker || msg.fileName || "မီဒီယာ";
+      pinRef.set({ msgId: msg.id, preview: `${msg.sender}: ${preview.slice(0, 60)}` }).catch(() => {});
+    }
+
+    function unpinMessage() {
+      if (!pinRef) return;
+      pinRef.remove().catch(() => {});
+    }
+
+    function scrollToPinnedMessage() {
+      if (!pinnedMsgId) return;
+      const el = document.querySelector(`[data-msg-id="${pinnedMsgId}"]`);
+      if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+
+    function toggleReaction(msg, emoji) {
+      if (!messagesRef || !msg.key) return;
+      const user = getCurrentUser();
+      const rxRef = messagesRef.child(msg.key).child("reactions").child(emoji);
+      rxRef.transaction((current) => {
+        const list = Array.isArray(current) ? [...current] : [];
+        const idx = list.indexOf(user);
+        if (idx >= 0) list.splice(idx, 1);
+        else list.push(user);
+        return list.length > 0 ? list : null;
+      }).catch(() => {});
+    }
+
+    function deleteSingleMessage(msg) {
+      allMessagesMap.delete(msg.id);
+      reRenderAllMessages();
+      if (messagesRef && msg.key) {
+        messagesRef.child(msg.key).remove().catch(() => {});
+      }
+    }
+
+    function deleteReadMessages() {
+      const currentUser = getCurrentUser();
+      for (const [id, msg] of allMessagesMap.entries()) {
+        if (msg.sender === currentUser && msg.seen) {
+          allMessagesMap.delete(id);
+          if (messagesRef && msg.key) {
+            messagesRef.child(msg.key).remove().catch(() => {});
+          }
+        }
+      }
+      reRenderAllMessages();
+    }
+
+    function clearAllMessages() {
+      if (!confirm("စာများအားလုံးကို ရှင်းလင်းမှာ သေချာပါသလား?")) return;
+      allMessagesMap.clear();
+      reRenderAllMessages();
+      if (messagesRef) {
+        messagesRef.remove().catch(() => {});
+      }
+    }
+
+    function renderStickerDrawer() {
+      const drawer = document.getElementById("stickerDrawer");
+      drawer.innerHTML = "";
+      for (const st of STICKERS) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "sticker-item-btn";
+        btn.innerHTML = `<span class="sticker-item-emoji">${st.emoji}</span><span class="sticker-item-label">${st.label}</span>`;
+        btn.onclick = () => sendSticker(st);
+        drawer.appendChild(btn);
+      }
+    }
+
+    function toggleStickerDrawer() {
+      const drawer = document.getElementById("stickerDrawer");
+      drawer.style.display = drawer.style.display === "grid" ? "none" : "grid";
+    }
+
+    function triggerPhotoPicker() {
+      document.getElementById("photoFileInput").click();
+    }
+
+    function handlePhotoFileSelected(event) {
+      const file = event.target.files[0];
+      event.target.value = "";
+      if (!file) return;
+      if (file.size > 2 * 1024 * 1024) {
+        setFeedback("⚠️ ပုံအရွယ်အစား 2MB ထက် မကျော်သင့်ပါ။");
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = async () => {
+        const payload = createMessagePayload("image", "", { imageData: reader.result });
+        await dispatchMessage(payload);
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function triggerDocFilePicker() {
+      document.getElementById("docFileInput").click();
+    }
+
+    function handleDocFileSelected(event) {
+      const file = event.target.files[0];
+      event.target.value = "";
+      if (!file) return;
+      if (file.size > 2 * 1024 * 1024) {
+        setFeedback("⚠️ ဖိုင်အရွယ်အစား 2MB ထက် မကျော်သင့်ပါ။");
+        return;
+      }
+      const sizeText = `${(file.size / 1024).toFixed(1)} KB`;
+      const reader = new FileReader();
+      reader.onload = async () => {
+        const payload = createMessagePayload("file", "", {
+          fileData: reader.result,
+          fileName: file.name,
+          fileSize: sizeText
+        });
+        await dispatchMessage(payload);
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function downloadBase64File(dataUrl, fileName) {
+      const a = document.createElement("a");
+      a.href = dataUrl;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    }
+
+    async function toggleVoiceRecording() {
+      const btn = document.getElementById("voiceBtn");
+      if (!isRecording) {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          setFeedback("⚠️ ဤ Browser တွင် အသံဖမ်းစနစ် မရရှိနိုင်ပါ။");
+          return;
+        }
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          audioChunks = [];
+          mediaRecorder = new MediaRecorder(stream);
+          mediaRecorder.ondataavailable = (e) => {
+            if (e.data.size > 0) audioChunks.push(e.data);
+          };
+          mediaRecorder.onstop = () => {
+            stream.getTracks().forEach((t) => t.stop());
+            const blob = new Blob(audioChunks, { type: "audio/webm" });
+            const reader = new FileReader();
+            reader.onload = async () => {
+              const payload = createMessagePayload("audio", "", { audioData: reader.result });
+              await dispatchMessage(payload);
+            };
+            reader.readAsDataURL(blob);
+          };
+          mediaRecorder.start();
+          isRecording = true;
+          btn.textContent = "⏹ ရပ်မယ်";
+          btn.classList.add("recording");
+          setFeedback("🎙 အသံဖမ်းနေသည်...");
+        } catch {
+          setFeedback("⚠️ Microphone ခွင့်ပြုချက် လိုအပ်ပါသည်။");
+        }
+      } else if (mediaRecorder) {
+        mediaRecorder.stop();
+        isRecording = false;
+        btn.textContent = "🎤 အသံ";
+        btn.classList.remove("recording");
+      }
+    }
+
+    function triggerBgPicker() {
+      document.getElementById("bgFileInput").click();
+    }
+
+    function handleBgFileSelected(event) {
+      const file = event.target.files[0];
+      event.target.value = "";
+      if (!file || file.size > 2 * 1024 * 1024) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const msgBox = document.getElementById("messages");
+        msgBox.style.backgroundImage = `url("${reader.result}")`;
+        msgBox.classList.add("has-bg");
+        try { localStorage.setItem(BG_KEY, reader.result); } catch {}
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function changeFontSize(delta) {
+      const current = parseInt(getComputedStyle(document.documentElement).getPropertyValue("--chat-font-size"), 10) || 15;
+      const next = Math.min(24, Math.max(12, current + delta));
+      document.documentElement.style.setProperty("--chat-font-size", `${next}px`);
+      localStorage.setItem(FONT_KEY, String(next));
+    }
+
+    function resetFontSize() {
+      document.documentElement.style.setProperty("--chat-font-size", "15px");
+      localStorage.setItem(FONT_KEY, "15");
+    }
+
+    function toggleDarkMode() {
+      document.body.classList.toggle("dark-mode");
+      localStorage.setItem(THEME_KEY, document.body.classList.contains("dark-mode") ? "dark" : "light");
+    }
+
+    function unlockApp() {
+      const entered = document.getElementById("pinInput").value.trim();
+      if (entered === APP_PIN) {
+        isUnlocked = true;
+        document.getElementById("pinScreen").style.display = "none";
+        document.getElementById("lockNewMsgBadge").style.display = "none";
+        document.getElementById("mainApp").style.display = "flex";
+        document.getElementById("pinError").textContent = "";
+        updatePresenceStatus();
+        reRenderAllMessages();
+        flushQueuedMessages();
+
+        if (!localStorage.getItem(GUIDE_SEEN_KEY)) {
+          localStorage.setItem(GUIDE_SEEN_KEY, "1");
+          openUserGuide(0);
+        }
+      } else {
+        document.getElementById("pinError").textContent = "PIN နံပါတ် မှားယွင်းနေပါသည်။";
+      }
+    }
+
+    function lockApp() {
+      isUnlocked = false;
+      document.getElementById("pinInput").value = "";
+      document.getElementById("mainApp").style.display = "none";
+      document.getElementById("pinScreen").style.display = "flex";
+    }
+
+    function activateQuickHide() {
+      document.getElementById("quickHideScreen").style.display = "flex";
+    }
+
+    function restoreFromQuickHide() {
+      document.getElementById("quickHideScreen").style.display = "none";
+    }
+
+    function openMusicModal() {
+      document.getElementById("musicModal").style.display = "flex";
+      renderMusicPlaylist();
+    }
+
+    function closeMusicModal() {
+      document.getElementById("musicModal").style.display = "none";
+    }
+
+    function triggerLocalSongsPicker() {
+      document.getElementById("localSongsPicker").click();
+    }
+
+    function handleLocalSongsSelected(event) {
+      const files = Array.from(event.target.files || []);
+      event.target.value = "";
+      if (files.length === 0) return;
+
+      for (const f of files) {
+        playlist.push({
+          title: f.name.replace(/\.[^/.]+$/, ""),
+          artist: "ဖုန်းတွင်း သီချင်း",
+          url: URL.createObjectURL(f)
+        });
+      }
+
+      if (currentSongIndex === -1 && playlist.length > 0) {
+        playSongAt(0);
+      } else {
+        renderMusicPlaylist();
+      }
+      document.getElementById("musicStatusMsg").textContent = `✅ သီချင်း ${files.length} ပုဒ် ထည့်ပြီးပါပြီ။`;
+    }
+
+    function clearLocalPlaylist() {
+      const audio = document.getElementById("bgAudioPlayer");
+      audio.pause();
+      audio.removeAttribute("src");
+      playlist = [];
+      currentSongIndex = -1;
+      document.getElementById("musicNowTitle").textContent = "သီချင်း ရွေးချယ်ပါ";
+      document.getElementById("musicNowArtist").textContent = "“ဖုန်းထဲက သီချင်းရွေးမယ်” ခလုတ်ကို နှိပ်ပါ";
+      document.getElementById("miniMusicBar").style.display = "none";
+      renderMusicPlaylist();
+    }
+
+    function playSongAt(idx) {
+      if (idx < 0 || idx >= playlist.length) return;
+      currentSongIndex = idx;
+      const song = playlist[idx];
+      const audio = document.getElementById("bgAudioPlayer");
+      audio.src = song.url;
+      audio.load();
+      audio.play().catch((err) => {
+        document.getElementById("musicStatusMsg").textContent = "⚠️ သီချင်းဖွင့်ရာတွင် အခက်အခဲရှိနေသည်: " + (err.message || "ထပ်နှိပ်ကြည့်ပါ");
+      });
+
+      document.getElementById("musicNowTitle").textContent = song.title;
+      document.getElementById("musicNowArtist").textContent = song.artist;
+      document.getElementById("miniMusicTitle").textContent = `🎵 ${song.title}`;
+      document.getElementById("miniMusicBar").style.display = "flex";
+      updatePlayButtons(true);
+      renderMusicPlaylist();
+    }
+
+    function togglePlayPauseSong() {
+      const audio = document.getElementById("bgAudioPlayer");
+      if (!audio.src && playlist.length > 0) {
+        playSongAt(currentSongIndex >= 0 ? currentSongIndex : 0);
+        return;
+      }
+      if (!audio.src) {
+        document.getElementById("musicStatusMsg").textContent = "⚠️ အရင်ဆုံး သီချင်းတစ်ပုဒ် ရွေးချယ်ပါ။";
+        return;
+      }
+      if (audio.paused) {
+        audio.play().catch(() => {});
+        updatePlayButtons(true);
+      } else {
+        audio.pause();
+        updatePlayButtons(false);
+      }
+    }
+
+    function playPrevSong() {
+      if (playlist.length === 0) return;
+      const prev = currentSongIndex > 0 ? currentSongIndex - 1 : playlist.length - 1;
+      playSongAt(prev);
+    }
+
+    function playNextSong() {
+      if (playlist.length === 0) return;
+      const next = currentSongIndex < playlist.length - 1 ? currentSongIndex + 1 : 0;
+      playSongAt(next);
+    }
+
+    function toggleMusicAutoNext() {
+      autoNextSong = !autoNextSong;
+      const btn = document.getElementById("musicLoopBtn");
+      btn.classList.toggle("active-mode", autoNextSong);
+    }
+
+    function stopAndCloseMusic() {
+      const audio = document.getElementById("bgAudioPlayer");
+      audio.pause();
+      document.getElementById("miniMusicBar").style.display = "none";
+      updatePlayButtons(false);
+    }
+
+    function updatePlayButtons(playing) {
+      document.getElementById("musicPlayPauseBtn").textContent = playing ? "⏸ ရပ်မယ်" : "▶ ဖွင့်မယ်";
+      document.getElementById("miniPlayPauseBtn").textContent = playing ? "⏸" : "▶";
+    }
+
+    function setupAudioListeners() {
+      const audio = document.getElementById("bgAudioPlayer");
+      audio.addEventListener("play", () => updatePlayButtons(true));
+      audio.addEventListener("pause", () => updatePlayButtons(false));
+      audio.addEventListener("error", () => {
+        document.getElementById("musicStatusMsg").textContent = "⚠️ ဤဖိုင်အမျိုးအစားကို ဖွင့်မရပါ၊ အခြား MP3/M4A ဖိုင် ရွေးကြည့်ပါ။";
+      });
+      audio.addEventListener("ended", () => {
+        if (autoNextSong && playlist.length > 0) {
+          playNextSong();
+        } else {
+          updatePlayButtons(false);
+        }
+      });
+    }
+
+    function renderMusicPlaylist() {
+      const listEl = document.getElementById("musicPlaylistList");
+      const q = (document.getElementById("musicSearchInput").value || "").trim().toLowerCase();
+      listEl.innerHTML = "";
+
+      const filtered = playlist
+        .map((song, idx) => ({ song, idx }))
+        .filter(({ song }) => !q || song.title.toLowerCase().includes(q));
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div style="padding:12px;text-align:center;font-size:12px;color:var(--text-muted);">သီချင်းစာရင်း မရှိသေးပါ</div>`;
+        return;
+      }
+
+      for (const { song, idx } of filtered) {
+        const row = document.createElement("div");
+        row.className = `song-row ${idx === currentSongIndex ? "playing" : ""}`;
+        row.onclick = () => playSongAt(idx);
+        row.innerHTML = `
+          <div class="song-row-info">
+            <div class="song-row-title">${escapeHtml(song.title)}</div>
+            <div class="song-row-artist">${escapeHtml(song.artist)}</div>
+          </div>
+          <div class="song-row-badge">${idx === currentSongIndex ? "▶ ဖွင့်နေသည်" : "ဖွင့်မယ်"}</div>
+        `;
+        listEl.appendChild(row);
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function openUserGuide(slideIdx = 0) {
+      currentGuideSlide = slideIdx;
+      document.getElementById("userGuideModal").style.display = "flex";
+      renderGuideSlide();
+    }
+
+    function closeUserGuide() {
+      stopGuideNarration();
+      document.getElementById("userGuideModal").style.display = "none";
+    }
+
+    function renderGuideSlide() {
+      const slide = GUIDE_SLIDES[currentGuideSlide];
+      document.getElementById("guideStepBadge").textContent = slide.badge;
+      document.getElementById("guideTitle").textContent = slide.title;
+      document.getElementById("guideSubtitle").textContent = slide.subtitle;
+
+      const body = document.getElementById("guideBody");
+      body.innerHTML = slide.items
+        .map((it) => `<div class="guide-feature-item"><strong>${escapeHtml(it.title)}</strong><span>${escapeHtml(it.desc)}</span></div>`)
+        .join("");
+
+      const dots = document.getElementById("guideDots");
+      dots.innerHTML = GUIDE_SLIDES
+        .map((_, i) => `<button type="button" class="guide-dot ${i === currentGuideSlide ? "active" : ""}" onclick="goGuideSlide(${i})"></button>`)
+        .join("");
+
+      document.getElementById("guidePrevBtn").disabled = currentGuideSlide === 0;
+      document.getElementById("guideNextBtn").textContent =
+        currentGuideSlide === GUIDE_SLIDES.length - 1 ? "ပြီးပြီ ✓" : "ရှေ့သို့ →";
+    }
+
+    function goGuideSlide(idx) {
+      stopGuideNarration();
+      currentGuideSlide = idx;
+      renderGuideSlide();
+    }
+
+    function prevGuideSlide() {
+      if (currentGuideSlide > 0) goGuideSlide(currentGuideSlide - 1);
+    }
+
+    function nextGuideSlide() {
+      if (currentGuideSlide < GUIDE_SLIDES.length - 1) {
+        goGuideSlide(currentGuideSlide + 1);
+      } else {
+        closeUserGuide();
+      }
+    }
+
+    function toggleGuideNarration() {
+      if (isNarratingGuide) {
+        stopGuideNarration();
+      } else if ("speechSynthesis" in window) {
+        const slide = GUIDE_SLIDES[currentGuideSlide];
+        const text = `${slide.title}. ${slide.items.map((i) => `${i.title}: ${i.desc}`).join(". ")}`;
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = "my-MM";
+        utter.onend = () => stopGuideNarration();
+        isNarratingGuide = true;
+        document.getElementById("guideVoiceBtn").textContent = "⏹ ရပ်မယ်";
+        document.getElementById("guideVoiceBtn").classList.add("speaking");
+        document.getElementById("guideVoiceStatus").textContent = "🔊 ဖတ်ပြနေသည်...";
+        speechSynthesis.speak(utter);
+      } else {
+        document.getElementById("guideVoiceStatus").textContent = "ဤ Browser တွင် အသံဖတ်စနစ် မရရှိပါ။";
+      }
+    }
+
+    function stopGuideNarration() {
+      if ("speechSynthesis" in window) {
+        speechSynthesis.cancel();
+      }
+      isNarratingGuide = false;
+      const btn = document.getElementById("guideVoiceBtn");
+      if (btn) {
+        btn.textContent = "🔊 နားထောင်မယ်";
+        btn.classList.remove("speaking");
+      }
+      const st = document.getElementById("guideVoiceStatus");
+      if (st) st.textContent = "";
+    }
+
+    initApp();
+  </script>
+</body>
+</html>
